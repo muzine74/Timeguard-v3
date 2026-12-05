@@ -524,3 +524,29 @@ E	Par date d'envoi	By sent date	Por fecha de envío	Per data di invio
 P	Créées du {0} au {1}	Created from {0} to {1}	Creadas del {0} al {1}	Create dal {0} al {1}
 P	Payées du {0} au {1}	Paid from {0} to {1}	Pagadas del {0} al {1}	Pagate dal {0} al {1}
 P	Envoyées du {0} au {1}	Sent from {0} to {1}	Enviadas del {0} al {1}	Inviate dal {0} al {1}
+E	👷 Payer un employé (jours travaillés non versés)	👷 Pay an employee (unpaid worked days)	👷 Pagar a un empleado (días trabajados no pagados)	👷 Paga un dipendente (giorni lavorati non pagati)
+E	— Choisir un employé —	— Choose an employee —	— Elegir un empleado —	— Scegli un dipendente —
+E	Aucun employé à payer	No employee to pay	Ningún empleado por pagar	Nessun dipendente da pagare
+E	Aucune journée à verser pour cet employé (seules les semaines validées comptent).	No day to pay for this employee (only validated weeks count).	Ningún día por pagar para este empleado (solo cuentan las semanas validadas).	Nessun giorno da pagare per questo dipendente (contano solo le settimane convalidate).
+P	{0} / {1} jours	{0} / {1} days	{0} / {1} días	{0} / {1} giorni
+P	Déjà versé {0} sur {1}	Already paid {0} of {1}	Ya pagado {0} de {1}	Già versato {0} su {1}
+E	TPS + TVQ	GST + QST	TPS + TVQ	TPS + TVQ
+E	Reste du retrait	Withdrawal remainder	Resto del retiro	Resto del prelievo
+P	Un versement « transféré » est créé par semaine cochée, daté du {0}, puis associé à ce retrait. Retirer le lien supprime le versement.	A "transferred" payment is created for each checked week, dated {0}, then linked to this withdrawal. Removing the link deletes the payment.	Se crea un pago «transferido» por cada semana marcada, con fecha {0}, y se asocia a este retiro. Quitar el vínculo elimina el pago.	Viene creato un versamento «trasferito» per ogni settimana selezionata, datato {0}, poi associato a questo prelievo. Rimuovere il collegamento elimina il versamento.
+P	Payer et associer ({0} jours, {1} semaines)	Pay and link ({0} days, {1} weeks)	Pagar y asociar ({0} días, {1} semanas)	Paga e associa ({0} giorni, {1} settimane)
+E	Payer et associer	Pay and link	Pagar y asociar	Paga e associa
+E	Journées :	Days:	Días:	Giorni:
+E	Versement créé depuis le relevé	Payment created from the statement	Pago creado desde el extracto	Versamento creato dall'estratto conto
+E	Le versement créé depuis le relevé sera supprimé de Paiements employés.	The payment created from the statement will be deleted from Employee payments.	El pago creado desde el extracto se eliminará de Pagos de empleados.	Il versamento creato dall'estratto conto sarà eliminato da Pagamenti dipendenti.
+P	Payer {0} ?	Pay {0}?	¿Pagar a {0}?	Pagare {0}?
+P	{0} journée(s) sur {1} semaine(s) : {2} (avant taxes {3}). Les versements seront marqués « transférés » le {4} et associés à ce retrait.	{0} day(s) over {1} week(s): {2} (before taxes {3}). The payments will be marked "transferred" on {4} and linked to this withdrawal.	{0} día(s) en {1} semana(s): {2} (antes de impuestos {3}). Los pagos se marcarán «transferidos» el {4} y se asociarán a este retiro.	{0} giorno/i su {1} settimana/e: {2} (prima delle tasse {3}). I versamenti saranno segnati «trasferiti» il {4} e associati a questo prelievo.
+P	{0} journée(s) sur {1} semaine(s) : {2} (avant taxes {3}). Les versements seront marqués « transférés » le {4} et associés à ce retrait. Attention : le total dépasse le reste du retrait ({5}).	{0} day(s) over {1} week(s): {2} (before taxes {3}). The payments will be marked "transferred" on {4} and linked to this withdrawal. Warning: the total exceeds the withdrawal remainder ({5}).	{0} día(s) en {1} semana(s): {2} (antes de impuestos {3}). Los pagos se marcarán «transferidos» el {4} y se asociarán a este retiro. Atención: el total supera el resto del retiro ({5}).	{0} giorno/i su {1} settimana/e: {2} (prima delle tasse {3}). I versamenti saranno segnati «trasferiti» il {4} e associati a questo prelievo. Attenzione: il totale supera il resto del prelievo ({5}).
+E	Impossible de charger les employés à payer	Unable to load the employees to pay	No se pueden cargar los empleados por pagar	Impossibile caricare i dipendenti da pagare
+E	Impossible de charger les journées	Unable to load the days	No se pueden cargar los días	Impossibile caricare i giorni
+E	Le paiement n'a pas été enregistré	The payment was not saved	El pago no se guardó	Il pagamento non è stato salvato
+E	Les journées cochées sont versées et transférées. D'autres journées de la semaine ne sont pas versées : cochez-les pour les payer.	The checked days are paid and transferred. Other days of the week are not paid: check them to pay them.	Los días marcados están pagados y transferidos. Otros días de la semana no están pagados: márquelos para pagarlos.	I giorni selezionati sono pagati e trasferiti. Altri giorni della settimana non sono pagati: selezionali per pagarli.
+E	📎 Pièces jointes du relevé bancaire	📎 Bank statement attachments	📎 Archivos adjuntos del extracto bancario	📎 Allegati dell'estratto conto
+E	Transaction du	Transaction of	Transacción del	Transazione del
+E	Ces pièces jointes sont aussi associées à la facture (Gestion des factures) :	These attachments are also linked to the invoice (Invoice management):	Estos archivos adjuntos también están asociados a la factura (Gestión de facturas):	Questi allegati sono associati anche alla fattura (Gestione fatture):
+E	Ajouter une charge	Add an expense	Añadir un gasto	Aggiungi una spesa
+E	Charge ou montant…	Expense or amount…	Gasto o importe…	Spesa o importo…

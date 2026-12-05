@@ -537,3 +537,7 @@ P	La facture est associée à la transaction bancaire du {0} : retirez d'abord c
 E	La date de paiement ne peut pas être dans le futur.	The payment date cannot be in the future.	La fecha de pago no puede estar en el futuro.	La data di pagamento non può essere nel futuro.
 E	Vous pouvez joindre 20 autres factures au plus.	You can attach at most 20 other invoices.	Puede adjuntar como máximo 20 facturas más.	Puoi allegare al massimo 20 altre fatture.
 E	Seules les factures du même client peuvent être jointes.	Only invoices of the same client can be attached.	Solo se pueden adjuntar facturas del mismo cliente.	Si possono allegare solo fatture dello stesso cliente.
+E	Cochez au moins une journée.	Tick at least one day.	Marque al menos un día.	Spunta almeno un giorno.
+E	Transaction ou employé introuvable.	Transaction or employee not found.	Transacción o empleado no encontrado.	Transazione o dipendente non trovato.
+P	Journée déjà versée ou hors d'une semaine validée : {0}. Rechargez la liste.	Day already paid or outside a validated week: {0}. Reload the list.	Día ya pagado o fuera de una semana validada: {0}. Recargue la lista.	Giorno già pagato o fuori da una settimana convalidata: {0}. Ricarica l'elenco.
+P	Date invalide : {0}.	Invalid date: {0}.	Fecha no válida: {0}.	Data non valida: {0}.

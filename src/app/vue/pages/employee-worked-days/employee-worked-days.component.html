@@ -100,7 +100,7 @@
               <span class="status st-none" *ngIf="!hasPayments(w)">Non enregistrée</span>
               <span class="status st-done" *ngIf="isSettled(w)">✓ Transférée en entier</span>
               <span class="status st-pending" *ngIf="hasPayments(w) && !isSettled(w)">
-                Versé {{ fmt(transferredAmount(w)) }} sur {{ fmt(selectedTotal(w)) }}
+                Versé {{ fmt(weekTransferred(w)) }} sur {{ fmt(periodTotal(w)) }}
               </span>
               <span class="wt-lbl">Total sélectionné</span>
               <span class="wt-val">{{ fmt(selectedTotal(w)) }}</span>
@@ -238,7 +238,9 @@
           </ng-container>
 
           <p class="settled-hint" *ngIf="remaining(w) === 0 && hasPayments(w)">
-            {{ isSettled(w) ? 'Semaine soldée : tout le total sélectionné est versé et transféré.' : 'Tout le total sélectionné est versé. Il reste à marquer les versements « transférés ».' }}
+            {{ isSettled(w) ? 'Semaine soldée : tout le total sélectionné est versé et transféré.'
+               : allTransferred(w) ? 'Les journées cochées sont versées et transférées. D\'autres journées de la semaine ne sont pas versées : cochez-les pour les payer.'
+               : 'Tout le total sélectionné est versé. Il reste à marquer les versements « transférés ».' }}
           </p>
           <p class="settled-hint" *ngIf="remaining(w) === 0 && !hasPayments(w)">
             {{ periodDays(w).length ? 'Cochez au moins une journée pour enregistrer un versement.' : 'Aucune journée de cette semaine ne tombe dans la période affichée.' }}

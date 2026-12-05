@@ -64,9 +64,13 @@ export interface BankMatch {
   setBillPaid:    boolean;
   /** Paiement employé marqué « transféré » par ce lien (remis « à transférer » si on le retire). */
   setTransferred?: boolean;
+  /** Paiement employé : versement créé par ce lien (jours cochés dans le relevé) — supprimé si on le retire. */
+  createdTarget?: boolean;
   /** Paiement employé : semaine payée. */
   periodStart?:   string | null;
   periodEnd?:     string | null;
+  /** Paiement employé : journées couvertes par le versement (yyyy-MM-dd). */
+  paidDates?:     string[] | null;
 }
 
 export interface BankMatchCandidate {
@@ -85,6 +89,12 @@ export interface BankMatchCandidate {
 }
 
 /** Facture ↔ relevé : transaction qui la paie, sinon dépôts proposés. */
+/** Pièce jointe du suivi d'une transaction associée à une facture. */
+export interface BillBankAttachment extends AttachmentItem {
+  transactionDate: string;           // yyyy-MM-dd
+  transactionLine?: number | null;
+}
+
 export interface BillBankLinks {
   billIdentifier: number;
   amount:         number;
@@ -102,6 +112,36 @@ export interface BankMatchCandidates {
   matchKind: BankMatchKind | null;
   remaining: number;
   items:     BankMatchCandidate[];
+}
+
+// ── Retrait → payer un employé par jours travaillés ─────────────────────────
+/** Employé qui a encore des journées travaillées (semaines validées) non versées. */
+export interface BankPayEmployee {
+  employeeId: string;
+  name:       string;
+  isActive:   boolean;
+  weeks:      number;
+  days:       number;
+  /** Reste à verser avant taxes / avec TPS + TVQ. */
+  remaining:        number;
+  remainingWithTax: number;
+}
+export interface BankPayDay {
+  date:      string;
+  amount:    number;
+  paid:      number;
+  /** Reste à verser pour la journée (avant taxes). */
+  remaining: number;
+  companies: string[];
+}
+export interface BankPayWeek { weekStart: string; weekEnd: string; days: BankPayDay[]; }
+export interface BankPayDays {
+  employeeId: string;
+  name:       string;
+  tpsRate:    number;
+  tvqRate:    number;
+  /** Semaines validées avec des journées non versées, la plus récente d'abord. */
+  weeks:      BankPayWeek[];
 }
 
 /** Identifiant affiché d'une transaction : son n° de ligne, sinon le début de son identifiant. */
@@ -198,6 +238,18 @@ export class BankTransactionsService {
     if (from) params = params.set('from', from);
     if (to)   params = params.set('to', to);
     return this.http.get<BillBankLinks>(`/api/bank-transactions/for-bill/${billId}`, { params });
+  }
+  /** Pièces jointes du suivi des transactions associées à la facture (lecture des factures suffit). */
+  billAttachments(billId: number) {
+    return this.http.get<BillBankAttachment[]>(`/api/bank-transactions/for-bill/${billId}/attachments`);
+  }
+  payEmployees(id: string) { return this.http.get<BankPayEmployee[]>(`/api/bank-transactions/${id}/pay-employees`); }
+  payDays(id: string, employeeId: string) {
+    return this.http.get<BankPayDays>(`/api/bank-transactions/${id}/pay-days`, { params: new HttpParams().set('employeeId', employeeId) });
+  }
+  /** Crée un versement « transféré » par semaine pour les journées cochées et l'associe au retrait. */
+  payEmployee(id: string, employeeId: string, dates: string[]) {
+    return this.http.post<BankTransactionRow>(`/api/bank-transactions/${id}/pay`, { employeeId, dates });
   }
   removeMatch(id: string, matchId: string) {
     return this.http.delete<BankTransactionRow>(`/api/bank-transactions/${id}/matches/${matchId}`);

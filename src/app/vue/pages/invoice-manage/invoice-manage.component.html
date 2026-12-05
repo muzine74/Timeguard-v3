@@ -226,6 +226,20 @@
             <div class="file-none">Aucun fichier attaché</div>
           </ng-template>
         </div>
+
+        <!-- Pièces jointes ajoutées dans le suivi des transactions du relevé associées à cette facture -->
+        <section class="file-section bank-atts" *ngIf="billAtts().length" aria-labelledby="bill-bank-atts" style="margin-top:18px">
+          <div class="file-section-lbl" id="bill-bank-atts">📎 Pièces jointes du relevé bancaire <span data-no-i18n>({{ billAtts().length }})</span></div>
+          <ul class="bank-att-list">
+            <li class="file-current" *ngFor="let a of billAtts(); trackBy: trackAtt">
+              <span class="file-icon" aria-hidden="true">📎</span>
+              <button type="button" class="link-btn file-name" (click)="openBillAtt(a)" [attr.aria-label]="'Ouvrir ' + a.name"><span data-no-i18n>{{ a.name }}</span></button>
+              <span class="bank-att-tx">Transaction du <span data-no-i18n>{{ a.transactionDate }}</span><ng-container *ngIf="a.transactionLine"> · <span data-no-i18n>#{{ a.transactionLine }}</span></ng-container></span>
+              <button type="button" class="btn btn-outline btn-sm" (click)="downloadBillAtt(a)" [attr.aria-label]="'Télécharger ' + a.name">⬇ Télécharger</button>
+            </li>
+          </ul>
+          <div class="msg-err-inline" role="alert" *ngIf="billAttError()">⚠ {{ billAttError() }}</div>
+        </section>
       </ng-container>
     </div>
     <div class="modal-footer">

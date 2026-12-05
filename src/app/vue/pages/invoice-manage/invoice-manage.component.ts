@@ -7,7 +7,8 @@ import { Router } from '@angular/router';
 import { InvoiceService, BillSummary, BillDetail, BillLine, BillFilter, BillCreatePayload } from '../../../state/invoice/invoice.service';
 import { ConfigService } from '../../../state/config/config.service';
 import { AuthService } from '../../../state/auth/auth.service';
-import { BankTransactionsService, BillBankLinks, BillBankCandidate, BankTransactionRef, txRef } from '../../../state/bank/bank-transactions.service';
+import { BankTransactionsService, BillBankLinks, BillBankCandidate, BankTransactionRef, BillBankAttachment, txRef } from '../../../state/bank/bank-transactions.service';
+import { AttachmentsService } from '../../../state/attachments/attachments.service';
 import { TableSort, SortValue } from '../../shared/table-sort';
 import { ExportButtonsComponent } from '../../components/export-buttons/export-buttons.component';
 import { ExportCell, ExportDoc, ExportRow, TableExportService } from '../../../state/export/table-export.service';
@@ -343,6 +344,46 @@ export class InvoiceManageComponent implements OnInit {
         this.loadingDetail.set(false);
       },
       error: () => this.loadingDetail.set(false),
+    });
+    this.loadBillAtts(bill.billIdentifier);
+  }
+
+  // ── Pièces jointes du suivi bancaire (transactions associées à la facture) ──
+  private readonly attSvc = inject(AttachmentsService);
+  billAtts     = signal<BillBankAttachment[]>([]);
+  billAttError = signal('');
+
+  trackAtt(_: number, a: BillBankAttachment): string { return a.id; }
+
+  private loadBillAtts(billId: number): void {
+    this.billAtts.set([]);
+    this.billAttError.set('');
+    this.bankSvc.billAttachments(billId).subscribe({
+      next: list => { if (this.selectedBill()?.billIdentifier === billId) this.billAtts.set(list ?? []); },
+      error: () => { /* sans droit ou API ancienne : la section reste cachée */ },
+    });
+  }
+
+  openBillAtt(a: BillBankAttachment): void {
+    this.billAttError.set('');
+    // Onglet ouvert tout de suite (sinon bloqué comme fenêtre surgissante), rempli à la réception
+    const win = window.open('', '_blank');
+    this.attSvc.download(a.id).subscribe({
+      next: blob => {
+        if (!win) { downloadBlob(blob, a.name); return; }
+        const url = URL.createObjectURL(blob);
+        win.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: err => { win?.close(); this.billAttError.set(`${a.name} : ${httpErrorMessage(err, `Impossible d'ouvrir la pièce jointe`)}`); },
+    });
+  }
+
+  downloadBillAtt(a: BillBankAttachment): void {
+    this.billAttError.set('');
+    this.attSvc.download(a.id).subscribe({
+      next: blob => downloadBlob(blob, a.name),
+      error: err => this.billAttError.set(`${a.name} : ${httpErrorMessage(err, `Le téléchargement a échoué`)}`),
     });
   }
 
@@ -716,6 +757,8 @@ export class InvoiceManageComponent implements OnInit {
     this.modalMode.set(null);
     this.selectedBill.set(null);
     this.detailBill.set(null);
+    this.billAtts.set([]);
+    this.billAttError.set('');
     this.acting.set(false);
     this.detailAction = null;
     this.detailTab    = 'detail';

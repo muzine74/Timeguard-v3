@@ -306,10 +306,6 @@ export class EmployeeWorkedDaysComponent {
 
   /** Déjà versé (avant taxes) pour les journées cochées : part des versements, transférés ou non, sur ces journées. */
   paidAmount(w: WeekState): number { return round2(w.payments.reduce((t, p) => t + this._share(p, d => w.selected.has(d)), 0)); }
-  /** Même calcul, limité aux versements marqués « transférés » : baisse dès qu'un versement est remis « à transférer ». */
-  transferredAmount(w: WeekState): number {
-    return round2(w.payments.filter(p => p.isTransferred).reduce((t, p) => t + this._share(p, d => w.selected.has(d)), 0));
-  }
   /** Montants réellement transférés (avec taxes), pour la part des journées de la période. */
   transferredTotal(w: WeekState): number {
     return round2(w.payments.filter(p => p.isTransferred).reduce((t, p) => t + p.total * this._periodRatio(p), 0));
@@ -329,9 +325,16 @@ export class EmployeeWorkedDaysComponent {
   }
 
   hasPayments(w: WeekState): boolean { return this.visiblePayments(w).length > 0; }
-  /** Soldée pour la période : tout le total sélectionné est versé, et chaque versement concerné est transféré. */
+  /** Transféré (avant taxes) sur TOUTES les journées de la période, cochées ou non (état de la semaine). */
+  weekTransferred(w: WeekState): number {
+    return round2(w.payments.filter(p => p.isTransferred).reduce((t, p) => t + this._share(p, d => this._inPeriod(d)), 0));
+  }
+  /** Soldée pour la période : TOUTES les journées travaillées de la période sont versées (pas seulement les cochées :
+   *  un versement partiel, p. ex. depuis le relevé bancaire, ne coche que ses journées), et chaque versement est transféré. */
+  allTransferred(w: WeekState): boolean { return this.visiblePayments(w).every(p => p.isTransferred); }
   isSettled(w: WeekState): boolean {
-    return this.hasPayments(w) && this.remaining(w) === 0 && this.visiblePayments(w).every(p => p.isTransferred);
+    const paid = round2(w.payments.reduce((t, p) => t + this._share(p, d => this._inPeriod(d)), 0));
+    return this.hasPayments(w) && round2(this.periodTotal(w) - paid) <= 0 && this.visiblePayments(w).every(p => p.isTransferred);
   }
 
   // ── Nouveau versement : montant avant taxes, plafonné ──────────────────────

@@ -59,6 +59,8 @@
                 <strong *ngIf="m.label" data-no-i18n>{{ m.label }}</strong>
                 <em *ngIf="!m.label">{{ deletedLabel(m.targetType) }}</em>
                 <span class="item-sub" *ngIf="m.periodStart && m.periodEnd">Semaine du {{ m.periodStart }} au {{ m.periodEnd }}</span>
+                <span class="item-sub" *ngIf="m.paidDates?.length">Journées : <span data-no-i18n>{{ daysList(m.paidDates!) }}</span></span>
+                <span class="item-sub" *ngIf="m.createdTarget">Versement créé depuis le relevé</span>
                 <span class="item-sub" *ngIf="m.companyName || m.date">
                   <span data-no-i18n *ngIf="m.companyName">{{ m.companyName }} · </span><span data-no-i18n>{{ m.date }}</span>
                 </span>
@@ -80,15 +82,82 @@
             Associer une facture la marque payée : il faut le droit de modifier les factures.
           </p>
 
+          <!-- Retrait : payer un employé par jours travaillés (versements créés et associés) -->
+          <div class="pay" *ngIf="r().matchKind === 'charge'">
+            <label class="lbl" for="txp-pay-emp">👷 Payer un employé (jours travaillés non versés)</label>
+            <div class="pay-pick">
+              <select id="txp-pay-emp" class="inp" [ngModel]="payEmpId()" (ngModelChange)="pickEmployee($event)" [disabled]="busy() || payLoading()">
+                <option value="">{{ payEmployees() === null ? 'Chargement…' : payEmployees()!.length ? '— Choisir un employé —' : 'Aucun employé à payer' }}</option>
+                <option *ngFor="let e of payEmployees() ?? []; trackBy: trackEmployee" [value]="e.employeeId" data-no-i18n>
+                  {{ e.name }} — {{ fmt(e.remainingWithTax) }}
+                </option>
+              </select>
+            </div>
+            <div class="msg msg-err" role="alert" *ngIf="payError()">⚠ {{ payError() }}</div>
+            <p class="hint" role="status" *ngIf="payLoading()">Chargement…</p>
+
+            <ng-container *ngIf="!payLoading() && payDays() as pd">
+              <p class="hint" *ngIf="!pd.weeks.length">Aucune journée à verser pour cet employé (seules les semaines validées comptent).</p>
+              <ng-container *ngIf="pd.weeks.length">
+                <div class="pay-bar">
+                  <label class="chk">
+                    <input type="checkbox" [checked]="payAllState() === 'all'" [indeterminate]="payAllState() === 'some'"
+                           (change)="toggleAll($any($event.target).checked)" [disabled]="busy()" />
+                    <span>Toutes les semaines</span>
+                  </label>
+                  <span class="pay-bar-actions">
+                    <button type="button" class="link-btn" (click)="expandAll(true)">Tout déplier</button> ·
+                    <button type="button" class="link-btn" (click)="expandAll(false)">Tout replier</button>
+                  </span>
+                </div>
+                <ul class="weeks">
+                  <li *ngFor="let w of pd.weeks; trackBy: trackWeek" class="week" [class.week-off]="weekState(w) === 'none'">
+                    <div class="week-hdr">
+                      <input type="checkbox" [checked]="weekState(w) === 'all'" [indeterminate]="weekState(w) === 'some'"
+                             (change)="toggleWeek(w, $any($event.target).checked)" [disabled]="busy()"
+                             [attr.aria-label]="'Semaine du ' + w.weekStart + ' au ' + w.weekEnd" />
+                      <button type="button" class="week-toggle" (click)="toggleOpen(w.weekStart)" [attr.aria-expanded]="isOpen(w.weekStart)">
+                        <span class="chev" aria-hidden="true">{{ isOpen(w.weekStart) ? '▾' : '▸' }}</span>
+                        <span>Semaine du {{ w.weekStart }} au {{ w.weekEnd }}</span>
+                        <span class="week-count">{{ weekSelectedCount(w) }} / {{ w.days.length }} jours</span>
+                      </button>
+                      <span class="item-amt" data-no-i18n>{{ fmt(weekSelectedAmount(w)) }}</span>
+                    </div>
+                    <ul class="days" *ngIf="isOpen(w.weekStart)">
+                      <li *ngFor="let d of w.days; trackBy: trackDay" class="day">
+                        <label class="chk">
+                          <input type="checkbox" [checked]="isDaySelected(d.date)" (change)="toggleDay(d.date, $any($event.target).checked)" [disabled]="busy()" />
+                          <span class="day-date" data-no-i18n>{{ dayLabel(d.date) }}</span>
+                        </label>
+                        <span class="item-sub day-co" data-no-i18n>{{ d.companies.join(', ') }}</span>
+                        <span class="item-sub" *ngIf="d.paid > 0">Déjà versé {{ fmt(d.paid) }} sur {{ fmt(d.amount) }}</span>
+                        <span class="item-amt" data-no-i18n>{{ fmt(d.remaining) }}</span>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+                <dl class="sums pay-sums">
+                  <div><dt>Avant taxes</dt><dd data-no-i18n>{{ fmt(payTotals().amount) }}</dd></div>
+                  <div *ngIf="pd.tpsRate || pd.tvqRate"><dt>TPS + TVQ</dt><dd data-no-i18n>{{ fmt(payTotals().tax) }}</dd></div>
+                  <div><dt>Total sélectionné</dt><dd data-no-i18n>{{ fmt(payTotals().total) }}</dd></div>
+                  <div><dt>Reste du retrait</dt><dd [class.neg]="payTotals().total > gap() + 0.005" data-no-i18n>{{ fmt(gap()) }}</dd></div>
+                </dl>
+                <p class="hint">Un versement « transféré » est créé par semaine cochée, daté du {{ r().date }}, puis associé à ce retrait. Retirer le lien supprime le versement.</p>
+                <button type="button" class="btn btn-primary btn-sm" [disabled]="busy() || !payTotals().days" (click)="pay()">
+                  Payer et associer ({{ payTotals().days }} jours, {{ payTotals().weeks }} semaines)
+                </button>
+              </ng-container>
+            </ng-container>
+          </div>
+
           <div class="cand" *ngIf="canAdd()">
             <label class="lbl" for="txp-search">
-              {{ r().matchKind === 'bills' ? 'Ajouter une facture' : 'Ajouter une charge ou un paiement employé' }}
+              {{ r().matchKind === 'bills' ? 'Ajouter une facture' : 'Ajouter une charge' }}
             </label>
             <input id="txp-search" class="inp" type="search" autocomplete="off"
-                   [placeholder]="r().matchKind === 'bills' ? 'N° de facture, compagnie ou montant…' : 'Charge, employé ou montant…'"
+                   [placeholder]="r().matchKind === 'bills' ? 'N° de facture, compagnie ou montant…' : 'Charge ou montant…'"
                    [ngModel]="search()" (ngModelChange)="setSearch($event)" />
             <p class="hint" *ngIf="r().matchKind === 'bills'">Une facture associée est marquée payée à la date du dépôt.</p>
-            <p class="hint" *ngIf="r().matchKind === 'charge'">Un paiement employé associé est marqué « Paiement transféré » (à la date du retrait s'il n'en a pas).</p>
             <div class="msg msg-err" role="alert" *ngIf="candError()">⚠ {{ candError() }}</div>
             <p class="hint" role="status" *ngIf="candLoading()">Recherche…</p>
             <ul class="items cand-list" *ngIf="!candLoading() && cands() as c">
@@ -145,6 +214,7 @@
         <h3 id="txp-att" class="blk-title">📎 Pièces jointes <span class="count" data-no-i18n>{{ atts().length }} / {{ maxFiles }}</span></h3>
         <input #fileInput type="file" hidden multiple [accept]="accept" (change)="onFiles($event)" />
         <input #photoInput type="file" hidden accept="image/jpeg,image/png" capture="environment" (change)="onFiles($event)" />
+        <p class="hint" *ngIf="linkedBillNumbers()">Ces pièces jointes sont aussi associées à la facture (Gestion des factures) : <span data-no-i18n>{{ linkedBillNumbers() }}</span></p>
 
         <ul class="items" *ngIf="atts().length">
           <li *ngFor="let a of atts()" class="item">
