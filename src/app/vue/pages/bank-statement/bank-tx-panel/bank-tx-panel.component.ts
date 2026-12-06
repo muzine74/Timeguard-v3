@@ -10,9 +10,10 @@ import {
   BankTransactionsService, BankTransactionRow, BankTransactionRef, BankMatch, BankMatchCandidate, BankMatchCandidates, BankMatchTarget, txRef,
   BankPayEmployee, BankPayDays, BankPayWeek, BankPayDay,
 } from '../../../../state/bank/bank-transactions.service';
-import { AttachmentsService, AttachmentItem, ATTACHMENT_EXTENSIONS, ATTACHMENT_MAX_COUNT } from '../../../../state/attachments/attachments.service';
+import { AttachmentsService, AttachmentItem, AttachmentKind, ATTACHMENT_EXTENSIONS, ATTACHMENT_MAX_COUNT } from '../../../../state/attachments/attachments.service';
 import { ConfirmService } from '../../../../state/ui/confirm.service';
-import { downloadBlob } from '../../../shared/download';
+import { downloadBlob, openBlob } from '../../../shared/download';
+import { I18nService } from '../../../../state/i18n/i18n.service';
 import { httpErrorMessage } from '../../../shared/http-error';
 import { locale } from '../../../../state/i18n/i18n.service';
 
@@ -31,6 +32,7 @@ import { locale } from '../../../../state/i18n/i18n.service';
 export class BankTxPanelComponent implements OnInit, AfterViewInit {
   private svc        = inject(BankTransactionsService);
   private files      = inject(AttachmentsService);
+  private i18n       = inject(I18nService);
   private confirm    = inject(ConfirmService);
   private destroyRef = inject(DestroyRef);
 
@@ -326,6 +328,9 @@ export class BankTxPanelComponent implements OnInit, AfterViewInit {
   attErrors = signal<string[]>([]);
   renaming = signal<string | null>(null);   // pièce en cours de renommage
   renameDraft = signal('');
+  /** Retrait : le type est demandé avant l'envoi (facture → colonne Factures ; autre → sous la description). */
+  readonly isWithdrawal = computed(() => (this.r().withdrawal ?? 0) > 0);
+  attKind = signal<AttachmentKind | null>(null);
 
   @ViewChild('renameInput') set _renameInput(el: ElementRef<HTMLInputElement> | undefined) {
     if (el) setTimeout(() => { el.nativeElement.focus(); el.nativeElement.select(); });
@@ -338,6 +343,7 @@ export class BankTxPanelComponent implements OnInit, AfterViewInit {
 
   pick(input: HTMLInputElement): void {
     if (this.attBusy() || this.atts().length >= this.maxFiles) return;
+    if (this.isWithdrawal() && !this.attKind()) { this.attErrors.set(['Choisissez d\'abord le type : Facture ou Autre.']); return; }
     input.value = '';
     input.click();
   }
@@ -358,8 +364,9 @@ export class BankTxPanelComponent implements OnInit, AfterViewInit {
     this.attErrors.set(errors);
     if (!ok.length) return;
     const id = this.row.bankTransactionId;
+    const kind = this.isWithdrawal() ? this.attKind() ?? undefined : undefined;
     this.attBusy.set(true);
-    this.files.uploadAll('bank', id, ok).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+    this.files.uploadAll('bank', id, ok, kind).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
       this.attBusy.set(false);
       this.attErrors.set([...errors, ...res.errors]);
       if (res.uploaded.length && this.row.bankTransactionId === id) this._setAtts([...this.atts(), ...res.uploaded]);
@@ -373,10 +380,7 @@ export class BankTxPanelComponent implements OnInit, AfterViewInit {
     const win = window.open('', '_blank');
     this.files.download(a.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: blob => {
-        if (!win) { downloadBlob(blob, a.name); return; }
-        const url = URL.createObjectURL(blob);
-        win.location.href = url;
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        openBlob(win, blob, a.name, this.i18n.t('⬇ Télécharger'));
       },
       error: err => { win?.close(); this.attErrors.set([`${a.name} : ${httpErrorMessage(err, `Impossible d'ouvrir la pièce jointe`)}`]); },
     });

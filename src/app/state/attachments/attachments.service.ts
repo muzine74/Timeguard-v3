@@ -13,7 +13,11 @@ export interface AttachmentItem {
   size:       number;           // octets
   uploadedAt: string;           // ISO UTC
   uploadedBy: string | null;
+  /** Relevé bancaire (retrait) : « bill » = facture (colonne Factures) ; null = autre (sous la description). */
+  kind?:      AttachmentKind | null;
 }
+
+export type AttachmentKind = 'bill' | 'other';
 
 export interface AttachmentUploadResult {
   uploaded: AttachmentItem[];
@@ -38,18 +42,19 @@ export class AttachmentsService {
     return '';
   }
 
-  upload(ownerType: AttachmentOwner, ownerId: string, file: File) {
-    const params = new HttpParams().set('ownerType', ownerType).set('ownerId', ownerId);
+  upload(ownerType: AttachmentOwner, ownerId: string, file: File, kind?: AttachmentKind) {
+    let params = new HttpParams().set('ownerType', ownerType).set('ownerId', ownerId);
+    if (kind) params = params.set('kind', kind);
     const body = new FormData();
     body.append('file', file, file.name);
     return this.http.post<AttachmentItem>('/api/attachments', body, { params });
   }
 
   /** Envoie les fichiers un par un ; un refus n'arrête pas les suivants. */
-  uploadAll(ownerType: AttachmentOwner, ownerId: string, files: File[]): Observable<AttachmentUploadResult> {
+  uploadAll(ownerType: AttachmentOwner, ownerId: string, files: File[], kind?: AttachmentKind): Observable<AttachmentUploadResult> {
     if (files.length === 0) return of({ uploaded: [], errors: [] });
     return from(files).pipe(
-      concatMap(f => this.upload(ownerType, ownerId, f).pipe(
+      concatMap(f => this.upload(ownerType, ownerId, f, kind).pipe(
         map(item => ({ item, error: '' })),
         catchError(err => of({ item: null as AttachmentItem | null, error: `${f.name} : ${httpErrorMessage(err)}` })),
       )),

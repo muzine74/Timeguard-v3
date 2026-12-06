@@ -161,8 +161,8 @@
                         [title]="cancelsTitle(r)" [attr.aria-label]="'Annule la transaction ' + txRef(c) + ' du ' + c.date + ' : ' + c.description">
                   <span aria-hidden="true">↪</span> <span>Annule</span> <span data-no-i18n>{{ txRef(c) }}</span>
                 </button>
-                <span class="att-links" *ngIf="r.attachments?.length">
-                  <a class="att-link" *ngFor="let a of r.attachments" [href]="'/api/attachments/' + a.id + '/download'" target="_blank" rel="noopener"
+                <span class="att-links" *ngIf="otherAtts(r).length">
+                  <a class="att-link" *ngFor="let a of otherAtts(r)" [href]="'/api/attachments/' + a.id + '/download'" target="_blank" rel="noopener"
                      (click)="openAttachment(a, $event)" [attr.aria-label]="'Ouvrir ' + a.name"><span aria-hidden="true">📎</span> <span data-no-i18n>{{ a.name }}</span></a>
                 </span>
               </td>
@@ -173,7 +173,11 @@
                   <span aria-hidden="true">{{ linkIcon[t] }}</span><span class="sr-only">{{ linkLabel[t] }} : </span>{{ r.linkName }}
                 </span>
               </td>
-              <td class="nowrap"><span class="bill-line" *ngFor="let line of billNumberLines(r); trackBy: trackIndex"><ng-container *ngFor="let m of line; let last = last; trackBy: trackMatch"><button type="button" class="link-btn" *ngIf="m.billIdentifier != null; else noFile" (click)="downloadBill(m, $event)" title="Télécharger la facture"><span data-no-i18n>{{ m.label ?? '?' }}</span></button><ng-template #noFile><span data-no-i18n>{{ m.label ?? '?' }}</span></ng-template><span *ngIf="!last" data-no-i18n>, </span></ng-container></span></td>
+              <td class="nowrap"><span class="bill-line" *ngFor="let line of billNumberLines(r); trackBy: trackIndex"><ng-container *ngFor="let m of line; let last = last; trackBy: trackMatch"><button type="button" class="link-btn" *ngIf="m.billIdentifier != null; else noFile" (click)="downloadBill(m, $event)" title="Télécharger la facture"><span data-no-i18n>{{ m.label ?? '?' }}</span></button><ng-template #noFile><span data-no-i18n>{{ m.label ?? '?' }}</span></ng-template><span *ngIf="!last" data-no-i18n>, </span></ng-container></span>
+                <span class="att-links" *ngIf="billAtts(r).length">
+                  <a class="att-link" *ngFor="let a of billAtts(r)" [href]="'/api/attachments/' + a.id + '/download'" target="_blank" rel="noopener"
+                     (click)="openAttachment(a, $event)" [attr.aria-label]="'Ouvrir la facture ' + a.name"><span aria-hidden="true">📎</span> <span data-no-i18n>{{ a.name }}</span></a>
+                </span></td>
               <td class="follow">
                 <button type="button" class="follow-btn" [attr.id]="'tx-open-' + r.bankTransactionId" (click)="openPanel(r, $event)" aria-haspopup="dialog"
                         [class.bal-ok]="matchBalance(r) === 'ok'" [class.bal-off]="matchBalance(r) === 'off'" [title]="matchBalanceTitle(r)"

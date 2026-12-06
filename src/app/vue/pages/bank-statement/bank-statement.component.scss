@@ -121,6 +121,8 @@ th[aria-sort="ascending"] .th-sort, th[aria-sort="descending"] .th-sort { color:
 .mobile-cell { cursor: pointer; }
 .att-links { display: block; }
 .att-link { display: block; margin-top: 2px; font-size: .85em; cursor: pointer; word-break: break-all; }
+// Colonne Factures (nowrap pour les numéros) : un nom de fichier long revient à la ligne
+.nowrap .att-link { white-space: normal; max-width: 220px; }
 
 // ── Annulations : lien vers l'autre transaction ───────────────────────────
 .tx-cancel {

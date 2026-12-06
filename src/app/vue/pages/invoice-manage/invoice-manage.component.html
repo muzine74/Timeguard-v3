@@ -97,10 +97,18 @@
                     (click)="openSend(row.node.data, $event)">
               ⏳ Non envoyée
             </button>
-            <span class="badge badge-sent has-tooltip" *ngIf="row.node.data.isSent"
-                  [attr.data-tooltip]="sentTitle(row.node.data)">
-              ✓ Envoyée
-            </span>
+            <ng-container *ngIf="row.node.data.isSent">
+              <button type="button" class="badge-btn badge-sent badge-resend has-tooltip tooltip-lines" *ngIf="canSend"
+                      [attr.data-tooltip]="sentTitle(row.node.data)" aria-haspopup="dialog"
+                      [attr.aria-label]="'Envoyée — renvoyer la facture ' + row.node.data.billNumber"
+                      (click)="openResend(row.node.data, $event)">
+                ✓ Envoyée<span class="send-count" *ngIf="(row.node.data.sends?.length ?? 0) > 1"> ×{{ row.node.data.sends!.length }}</span>
+              </button>
+              <span class="badge badge-sent has-tooltip tooltip-lines" *ngIf="!canSend" tabindex="0"
+                    [attr.data-tooltip]="sentTitle(row.node.data)">
+                ✓ Envoyée<span class="send-count" *ngIf="(row.node.data.sends?.length ?? 0) > 1"> ×{{ row.node.data.sends!.length }}</span>
+              </span>
+            </ng-container>
           </td>
           <td class="col-center">
             <span class="has-tooltip" [attr.data-tooltip]="paidTitle(row.node.data)">
@@ -385,6 +393,47 @@
         <span *ngIf="acting()" class="spinner"></span>
       </button>
       <button class="btn btn-primary" [disabled]="acting()" (click)="goToRealSend(selectedBill()!)">📧 Envoyer la facture</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MODAL RENVOI (facture déjà envoyée)
+     ══════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="modalMode() === 'resend'" (click)="closeModal()">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="resend-title" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="modal-title" id="resend-title">Facture déjà envoyée</div>
+      <button class="modal-close" aria-label="Fermer" (click)="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-icon">📧</div>
+      <p class="confirm-txt">
+        Voulez-vous renvoyer la facture <strong>{{ selectedBill()?.billNumber }}</strong>
+        de <strong>{{ selectedBill()?.companyName }}</strong> ?
+      </p>
+      <ul class="resend-dates" *ngIf="selectedBill() as b">
+        <li *ngFor="let s of sendsOf(b); let i = index">
+          <span>{{ i === 0 ? 'Envoyée le' : 'Renvoyée le' }}</span> {{ fmtDay(s.sentAt) }}
+        </li>
+      </ul>
+      <div class="loading-inline" *ngIf="resendLoading()"><span class="spinner"></span> Préparation du courriel…</div>
+      <ng-container *ngIf="resendPrep() as p">
+        <p class="resend-to" *ngIf="p.recipients.length > 0"><span>Destinataires :</span> <strong>{{ p.recipients.join(', ') }}</strong></p>
+        <p class="confirm-warn" *ngIf="p.recipients.length === 0">
+          Aucun courriel pour cette compagnie (contacts actifs ou courriel du client). Ajoutez-en un dans la fiche de la compagnie.
+        </p>
+        <p class="resend-note">Le même courriel que « Envoyer les factures » est envoyé, avec la facture en PDF, et il est ajouté aux communications de la compagnie.</p>
+      </ng-container>
+      <p class="confirm-warn" *ngIf="!canSend">Vous n'avez pas le droit d'envoyer des factures.</p>
+      <p class="confirm-warn" role="alert" *ngIf="resendError()">{{ resendError() }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="closeModal()">Non</button>
+      <button class="btn btn-primary" [disabled]="acting() || !resendPrep()?.recipients?.length" (click)="confirmResend()">
+        <span *ngIf="!acting()">Oui, renvoyer</span>
+        <span *ngIf="acting()" class="spinner"></span>
+      </button>
     </div>
   </div>
 </div>

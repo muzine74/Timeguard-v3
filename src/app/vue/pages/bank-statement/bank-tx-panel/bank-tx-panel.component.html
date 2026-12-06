@@ -222,6 +222,7 @@
               <button type="button" class="link-btn item-main att-name" (click)="openFile(a)" [attr.aria-label]="'Ouvrir ' + a.name">
                 <span aria-hidden="true">📄</span> <span data-no-i18n>{{ a.name }}</span>
               </button>
+              <span class="tag tag-ok" *ngIf="a.kind === 'bill'" title="Affichée dans la colonne Factures du relevé">Facture</span>
               <span class="item-sub" data-no-i18n>{{ size(a.size) }}</span>
               <span class="att-actions">
                 <button type="button" class="btn btn-outline btn-sm" (click)="openFile(a)" [attr.aria-label]="'Ouvrir ' + a.name">Ouvrir</button>
@@ -242,9 +243,15 @@
         </ul>
         <p class="hint" *ngIf="!atts().length">Aucune pièce jointe.</p>
 
+        <fieldset class="att-kind" *ngIf="isWithdrawal() && atts().length < maxFiles">
+          <legend class="lbl">Type de pièce jointe</legend>
+          <label><input type="radio" name="txp-att-kind" value="bill" [checked]="attKind() === 'bill'" (change)="attKind.set('bill'); attErrors.set([])" [disabled]="attBusy()" /> Facture <span class="hint">(colonne Factures)</span></label>
+          <label><input type="radio" name="txp-att-kind" value="other" [checked]="attKind() === 'other'" (change)="attKind.set('other'); attErrors.set([])" [disabled]="attBusy()" /> Autre <span class="hint">(sous la description)</span></label>
+        </fieldset>
         <div class="att-add" *ngIf="atts().length < maxFiles">
-          <button type="button" class="btn btn-outline btn-sm" *ngIf="canTakePhoto" [disabled]="attBusy()" (click)="pick(photoInput)">📷 Prendre une photo</button>
-          <button type="button" class="btn btn-outline btn-sm" [disabled]="attBusy()" (click)="pick(fileInput)">📁 Choisir des fichiers</button>
+          <button type="button" class="btn btn-outline btn-sm" *ngIf="canTakePhoto" [disabled]="attBusy() || (isWithdrawal() && !attKind())" (click)="pick(photoInput)">📷 Prendre une photo</button>
+          <button type="button" class="btn btn-outline btn-sm" [disabled]="attBusy() || (isWithdrawal() && !attKind())" (click)="pick(fileInput)">📁 Choisir des fichiers</button>
+          <span class="hint" *ngIf="isWithdrawal() && !attKind()">Choisissez d'abord le type.</span>
           <span class="hint" role="status" *ngIf="attBusy()">Envoi…</span>
         </div>
         <div class="msg msg-err" role="alert" *ngIf="attErrors().length">

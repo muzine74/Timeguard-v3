@@ -97,6 +97,9 @@ textarea.note { resize: vertical; min-height: 64px; }
 .att-name { flex-direction: row; gap: 4px; align-items: center; }
 .att-actions { display: flex; gap: 4px; flex-wrap: wrap; }
 .att-add { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.att-kind { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border: 0; padding: 0; margin: 8px 0 0;
+  legend { float: left; margin-right: 4px; padding: 0; }
+  label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; } }
 .att-rename { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%;
   .inp { flex: 1 1 160px; width: auto; } }
 .att-ext { font-size: 12px; color: var(--muted); }

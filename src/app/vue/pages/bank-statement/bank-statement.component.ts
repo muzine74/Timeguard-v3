@@ -7,7 +7,8 @@ import { AttachmentsService, AttachmentItem } from '../../../state/attachments/a
 import { InvoiceService } from '../../../state/invoice/invoice.service';
 import { AuthService } from '../../../state/auth/auth.service';
 import { BankTxPanelComponent } from './bank-tx-panel/bank-tx-panel.component';
-import { downloadBlob } from '../../shared/download';
+import { downloadBlob, openBlob } from '../../shared/download';
+import { I18nService } from '../../../state/i18n/i18n.service';
 import { BankLexiconComponent, LINK_ICON, LINK_LABEL } from './bank-lexicon/bank-lexicon.component';
 import { TableSort, SortValue } from '../../shared/table-sort';
 import { MultiSelectComponent, MultiSelectOption } from '../../components/multi-select/multi-select.component';
@@ -39,6 +40,7 @@ const MAX_SIZE = 5 * 1024 * 1024;
 export class BankStatementComponent implements OnInit {
   private svc        = inject(BankTransactionsService);
   private files      = inject(AttachmentsService);
+  private i18n       = inject(I18nService);
   private invoiceSvc = inject(InvoiceService);
   private auth       = inject(AuthService);
   private destroyRef = inject(DestroyRef);
@@ -269,6 +271,10 @@ export class BankStatementComponent implements OnInit {
                       : `Total associé : ${total} ≠ montant de la ligne (${this.fmt(r.withdrawal ?? r.deposit)})`;
   }
   attCount(r: BankTransactionRow): number { return r.attachments?.length ?? (r.attachment ? 1 : 0); }
+  /** Pièces jointes « facture » d'un retrait : affichées dans la colonne Factures. */
+  billAtts(r: BankTransactionRow): AttachmentItem[] { return (r.attachments ?? []).filter(a => a.kind === 'bill'); }
+  /** Autres pièces jointes : affichées sous la description. */
+  otherAtts(r: BankTransactionRow): AttachmentItem[] { return (r.attachments ?? []).filter(a => a.kind !== 'bill'); }
   /** Ligne avec un suivi : facture / charge / paiement employé associé, note ou pièce jointe. */
   hasFollow(r: BankTransactionRow): boolean { return !!r.matches?.length || !!r.note?.trim() || this.attCount(r) > 0; }
 
@@ -281,10 +287,7 @@ export class BankStatementComponent implements OnInit {
     const win = window.open('', '_blank');
     this.files.download(a.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: blob => {
-        if (!win) { downloadBlob(blob, a.name); return; }
-        const url = URL.createObjectURL(blob);
-        win.location.href = url;
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        openBlob(win, blob, a.name, this.i18n.t('⬇ Télécharger'));
       },
       error: err => {
         win?.close();

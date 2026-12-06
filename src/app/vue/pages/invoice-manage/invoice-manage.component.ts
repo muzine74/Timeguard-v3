@@ -4,7 +4,7 @@ import { NoteAlertService } from '../../../state/notes/note-alert.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { InvoiceService, BillSummary, BillDetail, BillLine, BillFilter, BillCreatePayload } from '../../../state/invoice/invoice.service';
+import { InvoiceService, BillSummary, BillSend, BillDetail, BillLine, BillFilter, BillCreatePayload } from '../../../state/invoice/invoice.service';
 import { ConfigService } from '../../../state/config/config.service';
 import { AuthService } from '../../../state/auth/auth.service';
 import { BankTransactionsService, BillBankLinks, BillBankCandidate, BankTransactionRef, BillBankAttachment, txRef } from '../../../state/bank/bank-transactions.service';
@@ -13,8 +13,12 @@ import { TableSort, SortValue } from '../../shared/table-sort';
 import { ExportButtonsComponent } from '../../components/export-buttons/export-buttons.component';
 import { ExportCell, ExportDoc, ExportRow, TableExportService } from '../../../state/export/table-export.service';
 
-import { downloadBlob } from '../../shared/download';
+import { downloadBlob, openBlob } from '../../shared/download';
+import { I18nService } from '../../../state/i18n/i18n.service';
 import { httpErrorMessage } from '../../shared/http-error';
+import { forkJoin, of, catchError, switchMap } from 'rxjs';
+import { CompanyService, ContactItem } from '../../../state/compagny/Company.service';
+import { invoiceMail, defaultRecipients, contactsKey } from '../../../state/invoice/invoice-mail';
 import { SearchHintComponent } from '../../components/search-hint/search-hint.component';
 import { searchTerms, matchesAll, kw, searchLabel, SearchQuery } from '../../shared/multi-search';
 type BillSortKey = 'num' | 'company' | 'period' | 'date' | 'ttc' | 'sent' | 'paid';
@@ -22,7 +26,7 @@ const SORT_LABELS: Record<BillSortKey, string> = {
   num: 'N° facture', company: 'Compagnie', period: 'Période', date: 'Date', ttc: 'Total TTC', sent: 'Statut envoi', paid: 'Paiement',
 };
 
-type ModalMode = 'delete' | 'avoir' | 'detail' | 'send' | 'pay' | null;
+type ModalMode = 'delete' | 'avoir' | 'detail' | 'send' | 'resend' | 'pay' | null;
 
 interface BillTreeNode {
   data:     BillSummary;
@@ -297,6 +301,7 @@ export class InvoiceManageComponent implements OnInit {
     this.loadBills();
     this.configSvc.get().subscribe({
       next: data => {
+        this._providerName = data.config.companyName ?? '';
         if (data.config.tpsRate != null) this._tpsRate = data.config.tpsRate / 100;
         if (data.config.tvqRate != null) this._tvqRate = data.config.tvqRate / 100;
       },
@@ -350,6 +355,7 @@ export class InvoiceManageComponent implements OnInit {
 
   // ── Pièces jointes du suivi bancaire (transactions associées à la facture) ──
   private readonly attSvc = inject(AttachmentsService);
+  private readonly i18n   = inject(I18nService);
   billAtts     = signal<BillBankAttachment[]>([]);
   billAttError = signal('');
 
@@ -370,10 +376,7 @@ export class InvoiceManageComponent implements OnInit {
     const win = window.open('', '_blank');
     this.attSvc.download(a.id).subscribe({
       next: blob => {
-        if (!win) { downloadBlob(blob, a.name); return; }
-        const url = URL.createObjectURL(blob);
-        win.location.href = url;
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        openBlob(win, blob, a.name, this.i18n.t('⬇ Télécharger'));
       },
       error: err => { win?.close(); this.billAttError.set(`${a.name} : ${httpErrorMessage(err, `Impossible d'ouvrir la pièce jointe`)}`); },
     });
@@ -410,6 +413,72 @@ export class InvoiceManageComponent implements OnInit {
       },
       error: err => {
         this.error.set(httpErrorMessage(err));
+        this.acting.set(false);
+      },
+    });
+  }
+
+  // ── Renvoyer une facture déjà envoyée (clic sur « ✓ Envoyée ») ───────────
+  // Même courriel que « Envoyer les factures » (destinataires = contacts actifs, message avec les impayés),
+  // envoyé par la même API : la communication de la compagnie et l'historique des envois sont enregistrés.
+  private readonly companySvc = inject(CompanyService);
+  private _providerName = '';
+  readonly canSend = inject(AuthService).hasPerm('invoices.send');
+  resendPrep    = signal<{ recipients: string[]; subject: string; body: string } | null>(null);
+  resendLoading = signal(false);
+  resendError   = signal('');
+
+  openResend(bill: BillSummary, e: Event): void {
+    e.stopPropagation();
+    this.alertNotes(bill, 'Renvoi de la facture');
+    this.selectedBill.set(bill);
+    this.resendPrep.set(null);
+    this.resendError.set('');
+    this.acting.set(false);
+    this.modalMode.set('resend');
+    if (!this.canSend) return;
+
+    const id = bill.billIdentifier;
+    this.resendLoading.set(true);
+    this.invoiceSvc.getById(id).pipe(
+      switchMap(d => forkJoin({
+        d:        of(d),
+        bills:    this.invoiceSvc.listForCompany(d.companyCode).pipe(catchError(() => of([] as BillSummary[]))),
+        contacts: this.companySvc.getContacts(contactsKey(d)).pipe(catchError(() => of([] as ContactItem[]))),
+      })),
+    ).subscribe({
+      next: ({ d, bills, contacts }) => {
+        if (this.selectedBill()?.billIdentifier !== id) return;
+        const unpaid = bills.filter(b => !b.isPaid && b.parentBillIdentifier === null && b.billIdentifier !== id);
+        this.resendPrep.set({ recipients: defaultRecipients(contacts, d.clientEmail), ...invoiceMail(d, unpaid, this._providerName, this.i18n) });
+        this.resendLoading.set(false);
+      },
+      error: err => {
+        if (this.selectedBill()?.billIdentifier !== id) return;
+        this.resendError.set(httpErrorMessage(err, 'Impossible de préparer le renvoi'));
+        this.resendLoading.set(false);
+      },
+    });
+  }
+
+  confirmResend(): void {
+    const bill = this.selectedBill();
+    const p = this.resendPrep();
+    if (!bill || !p || p.recipients.length === 0 || this.acting()) return;
+    this.acting.set(true);
+    this.resendError.set('');
+    // PDF régénéré d'abord : sans lui, le courriel partirait sans la facture
+    this.invoiceSvc.generatePdf(bill.billIdentifier).pipe(
+      switchMap(() => this.invoiceSvc.sendEmail(bill.billIdentifier, p)),
+    ).subscribe({
+      next: () => {
+        this.success.set(`Facture ${bill.billNumber} renvoyée à ${p.recipients.join(', ')}.`);
+        this.closeModal();
+        this.loadBills();
+        setTimeout(() => this.success.set(''), 5000);
+      },
+      error: err => {
+        this.resendError.set(httpErrorMessage(err, `Le renvoi a échoué`));
         this.acting.set(false);
       },
     });
@@ -760,6 +829,9 @@ export class InvoiceManageComponent implements OnInit {
     this.billAtts.set([]);
     this.billAttError.set('');
     this.acting.set(false);
+    this.resendPrep.set(null);
+    this.resendLoading.set(false);
+    this.resendError.set('');
     this.detailAction = null;
     this.detailTab    = 'detail';
     this.aNote           = '';
@@ -779,9 +851,19 @@ export class InvoiceManageComponent implements OnInit {
     return `${jj}/${mm}/${aa}`;
   }
 
+  /** Infobulle du badge « Envoyée » : toutes les dates d'envoi (premier envoi + renvois), une par ligne. */
+  /** Envois de la facture (l'API ancienne ne renvoie que sentDate : un seul envoi). */
+  sendsOf(b: BillSummary): BillSend[] {
+    return b.sends?.length ? b.sends : b.sentDate ? [{ sentAt: b.sentDate, channel: null }] : [];
+  }
+
   sentTitle(b: BillSummary): string {
-    if (b.sentDate) return `Envoyée le ${this._fmtDate(b.sentDate)}`;
-    return '';
+    const sends = this.sendsOf(b);
+    if (sends.length === 0) return '';
+    const t = (x: string) => this.i18n.t(x);
+    const how = (c: string | null) => c === 'email' ? ` (${t('courriel')})` : c === 'status' ? ` (${t('statut seulement')})` : '';
+    const lines = sends.map((s, i) => `${t(i === 0 ? 'Envoyée le' : 'Renvoyée le')} ${this._fmtDate(s.sentAt)}${how(s.channel)}`);
+    return (this.canSend ? [...lines, t('Cliquer pour renvoyer la facture')] : lines).join('\n');
   }
 
   paidTitle(b: BillSummary): string {

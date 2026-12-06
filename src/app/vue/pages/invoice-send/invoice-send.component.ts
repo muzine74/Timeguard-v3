@@ -17,6 +17,7 @@ import { ExportDoc } from '../../../state/export/table-export.service';
 import { SearchHintComponent } from '../../components/search-hint/search-hint.component';
 import { multiMatch, kw, listExportDoc } from '../../shared/multi-search';
 import { I18nService } from '../../../state/i18n/i18n.service';
+import { invoiceMail } from '../../../state/invoice/invoice-mail';
 
 const L = (msg: string, ...args: unknown[]) => console.log(`[InvoiceSend] ${msg}`, ...args);
 const W = (msg: string, ...args: unknown[]) => console.warn(`[InvoiceSend] ⚠ ${msg}`, ...args);
@@ -349,23 +350,10 @@ export class InvoiceSendComponent implements OnInit, OnDestroy {
     const d = this.detail();
     if (!d) { W('buildMessage — pas de détail facture'); return; }
     const unpaid = this.unpaidBills();
-    const amount = d.totalWithTax.toLocaleString('fr-CA', { minimumFractionDigits: 2 }) + ' $';
-
-    this.subject = this.i18n.t(`Facture ${d.billNumber} — ${d.companyName}`);
-    let msg = `Bonjour,\n\n`;
-    msg += `Veuillez trouver en pièce jointe la facture ${d.billNumber} d'un montant de ${amount} pour la période ${d.period}.\n`;
-    if (unpaid.length > 0) {
-      msg += `\nNous vous rappelons que les factures suivantes sont en attente de paiement :\n`;
-      unpaid.forEach(b => {
-        const amt = b.totalWithTax.toLocaleString('fr-CA', { minimumFractionDigits: 2 });
-        msg += `  — ${b.billNumber}  (${amt} $)\n`;
-      });
-      msg += `\nNous vous saurions gré de bien vouloir régulariser ces paiements dans les meilleurs délais.\n`;
-    }
-    msg += `\n\nNB : Veuillez indiquer le numéro de facture (${d.billNumber}) lors de votre paiement afin d'en assurer un bon suivi.\n`;
-    msg += `\nMerci pour votre confiance.\n\nCordialement,\n${this._providerName}`;
-    this.body = this.i18n.tLines(msg);
-    L('buildMessage — sujet: %s | corps: %d chars | impayés: %d', this.subject, msg.length, unpaid.length);
+    const mail = invoiceMail(d, unpaid, this._providerName, this.i18n);
+    this.subject = mail.subject;
+    this.body    = mail.body;
+    L('buildMessage — sujet: %s | corps: %d chars | impayés: %d', this.subject, this.body.length, unpaid.length);
   }
 
   // ── Ouvrir la pièce jointe (PDF) ─────────────────────────────────────────

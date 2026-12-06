@@ -550,3 +550,26 @@ E	Transaction du	Transaction of	Transacción del	Transazione del
 E	Ces pièces jointes sont aussi associées à la facture (Gestion des factures) :	These attachments are also linked to the invoice (Invoice management):	Estos archivos adjuntos también están asociados a la factura (Gestión de facturas):	Questi allegati sono associati anche alla fattura (Gestione fatture):
 E	Ajouter une charge	Add an expense	Añadir un gasto	Aggiungi una spesa
 E	Charge ou montant…	Expense or amount…	Gasto o importe…	Spesa o importo…
+E	Type de pièce jointe	Attachment type	Tipo de archivo adjunto	Tipo di allegato
+E	(colonne Factures)	(Invoices column)	(columna Facturas)	(colonna Fatture)
+E	(sous la description)	(under the description)	(debajo de la descripción)	(sotto la descrizione)
+E	Choisissez d'abord le type.	Choose the type first.	Elija primero el tipo.	Scegli prima il tipo.
+E	Choisissez d'abord le type : Facture ou Autre.	Choose the type first: Invoice or Other.	Elija primero el tipo: Factura u Otro.	Scegli prima il tipo: Fattura o Altro.
+E	Affichée dans la colonne Factures du relevé	Shown in the Invoices column of the statement	Mostrada en la columna Facturas del extracto	Mostrata nella colonna Fatture dell'estratto
+E	Ouvrir la facture	Open the invoice	Abrir la factura	Apri la fattura
+E	Facture déjà envoyée	Invoice already sent	Factura ya enviada	Fattura già inviata
+E	Voulez-vous renvoyer la facture	Do you want to resend invoice	¿Desea reenviar la factura	Vuoi inviare di nuovo la fattura
+E	Renvoyée le	Resent on	Reenviada el	Inviata di nuovo il
+E	Préparation du courriel…	Preparing the email…	Preparando el correo…	Preparazione dell'email…
+E	Destinataires :	Recipients:	Destinatarios:	Destinatari:
+E	Aucun courriel pour cette compagnie (contacts actifs ou courriel du client). Ajoutez-en un dans la fiche de la compagnie.	No email for this company (active contacts or client email). Add one in the company record.	No hay correo para esta empresa (contactos activos o correo del cliente). Agregue uno en la ficha de la empresa.	Nessuna email per questa azienda (contatti attivi o email del cliente). Aggiungine una nella scheda dell'azienda.
+E	Le même courriel que « Envoyer les factures » est envoyé, avec la facture en PDF, et il est ajouté aux communications de la compagnie.	The same email as in “Send invoices” is sent, with the invoice as a PDF, and it is added to the company's communications.	Se envía el mismo correo que en «Enviar las facturas», con la factura en PDF, y se agrega a las comunicaciones de la empresa.	Viene inviata la stessa email di «Invia le fatture», con la fattura in PDF, e viene aggiunta alle comunicazioni dell'azienda.
+E	Vous n'avez pas le droit d'envoyer des factures.	You are not allowed to send invoices.	No tiene permiso para enviar facturas.	Non hai il permesso di inviare fatture.
+E	Oui, renvoyer	Yes, resend	Sí, reenviar	Sì, invia di nuovo
+E	courriel	email	correo	email
+E	statut seulement	status only	solo estado	solo stato
+E	Cliquer pour renvoyer la facture	Click to resend the invoice	Haga clic para reenviar la factura	Clicca per inviare di nuovo la fattura
+E	Impossible de préparer le renvoi	Unable to prepare the resend	No se pudo preparar el reenvío	Impossibile preparare il nuovo invio
+E	Le renvoi a échoué	Resending failed	El reenvío falló	Il nuovo invio non è riuscito
+P	Facture {0} renvoyée à {1}.	Invoice {0} resent to {1}.	Factura {0} reenviada a {1}.	Fattura {0} inviata di nuovo a {1}.
+P	Envoyée — renvoyer la facture {0}	Sent — resend invoice {0}	Enviada — reenviar la factura {0}	Inviata — invia di nuovo la fattura {0}

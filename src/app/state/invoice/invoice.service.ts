@@ -36,7 +36,12 @@ export interface BillSummary {
   note:                string;
   filePath:            string;
   parentBillIdentifier: number | null;
+  /** Tous les envois au client, du plus ancien au plus récent (liste seulement ; absent dans le détail). */
+  sends?: BillSend[];
 }
+
+/** Un envoi d'une facture : `channel` = « email » (courriel TimeGuard), « status » (statut seul) ou null (ancien envoi). */
+export interface BillSend { sentAt: string; channel: 'email' | 'status' | null; }
 
 export interface BillDetail extends BillSummary {
   numberOfVisits: number;
