@@ -39,7 +39,7 @@ export class CompanyFormComponent {
     companyName: '', companyCode: '', isActive: true, note: '',
     civicNumber: '', suite: '', city: '', state: 'QC', country: 'Canada',
     zipCode: '', addressNote: '',
-    tps: '', tvq: '',
+    tps: '', tvq: '', supplierCode: '',
     frequencePaiement: 'hebdomadaire',
     frequenceTravail:  'hebdomadaire',
     semaine1:        this._emptySemaine(),

@@ -271,6 +271,8 @@ export interface CompanyForm {
   addressNote:        string;
   tps:                string;
   tvq:                string;
+  /** Code fournisseur attribué par le client ; imprimé sur la facture seulement s'il est renseigné. */
+  supplierCode:       string;
   frequencePaiement:  FrequencePaiement;
   frequenceTravail:   FrequenceTravail;
   joursBiMensuel:     JourMensuel[];

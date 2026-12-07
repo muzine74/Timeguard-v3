@@ -517,3 +517,6 @@
 .sidebar-name  { display: block; }
 .btn-retry     { display: block; margin: 10px auto 0; font-style: normal; }
 .unsaved-dot   { color: var(--warning, var(--accent)); font-weight: 600; margin-left: 8px; white-space: nowrap; }
+
+// Aide sous un champ (ex. « Code fournisseur »)
+.field-hint { font-size: 11px; color: var(--muted); line-height: 1.4; }

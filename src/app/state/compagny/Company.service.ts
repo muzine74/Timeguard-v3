@@ -78,6 +78,7 @@ export class CompanyService {
         addressNote:       d.address?.note         ?? d.addressNote  ?? '',
         tps:               d.taxes?.tps            ?? d.tps          ?? '',
         tvq:               d.taxes?.tvq            ?? d.tvq          ?? '',
+        supplierCode:      d.supplierCode          ?? '',
         frequencePaiement: this._mapFreq(d.planning?.frequencePaiement ?? d.frequencePaiement),
         frequenceTravail:  this._mapFreq(d.planning?.frequenceTravail  ?? d.frequenceTravail),
         semaine1:          d.planning?.semaine1    ?? d.semaine1    ?? this._emptySemaine(),

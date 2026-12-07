@@ -1,5 +1,5 @@
 import { todayIso } from '../../shared/dates';
-import { Component, OnInit, signal, isDevMode, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { Component, OnInit, signal, computed, isDevMode, ChangeDetectionStrategy, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
 import { NoteAlertService } from '../../../state/notes/note-alert.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -54,6 +54,12 @@ export class InvoiceGenerateComponent implements OnInit {
 
   // ── Tarif de la compagnie sélectionnée ────────────────
   companyDetail  = signal<CompanyForm | null>(null);
+  /** « FACTURÉ À » : « CODE - Nom » si le code client (fiche Compagnie) est renseigné, sinon le nom seul (comme le PDF). */
+  clientNameLine = computed(() => {
+    const name = this.selectedCo()?.companyName ?? '';
+    const code = this.companyDetail()?.supplierCode?.trim();
+    return code ? `${code} - ${name}` : name;
+  });
   detailLoading  = signal(false);
   companyPricing = signal<CompanyPricing | null>(null);
 

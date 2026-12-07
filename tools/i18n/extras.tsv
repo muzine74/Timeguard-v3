@@ -573,3 +573,5 @@ E	Impossible de préparer le renvoi	Unable to prepare the resend	No se pudo prep
 E	Le renvoi a échoué	Resending failed	El reenvío falló	Il nuovo invio non è riuscito
 P	Facture {0} renvoyée à {1}.	Invoice {0} resent to {1}.	Factura {0} reenviada a {1}.	Fattura {0} inviata di nuovo a {1}.
 P	Envoyée — renvoyer la facture {0}	Sent — resend invoice {0}	Enviada — reenviar la factura {0}	Inviata — invia di nuovo la fattura {0}
+E	Code client	Customer code	Código de cliente	Codice cliente
+E	Imprimé sur la facture seulement s'il est renseigné.	Printed on the invoice only when filled in.	Se imprime en la factura solo si está completado.	Stampato sulla fattura solo se compilato.

@@ -407,7 +407,7 @@ export class CompanyEditComponent implements OnInit {
       companyName: '', companyCode: '', isActive: false, note: '',
       civicNumber: '', suite: '', city: '', state: 'QC', country: 'Canada',
       zipCode: '', addressNote: '',
-      tps: '', tvq: '',
+      tps: '', tvq: '', supplierCode: '',
       frequencePaiement: 'hebdomadaire', frequenceTravail: 'hebdomadaire',
       semaine1: this._emptySemaine(), semaine2: this._emptySemaine(),
       joursBiMensuel: this._makeJours(15), joursMensuel: [],
