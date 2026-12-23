@@ -67,25 +67,26 @@
               class="td-hours"
               [class.td-today]="day.isToday"
               [class.td-weekend]="day.isWeekend"
-              [class.td-locked]="locked && !isAdmin"
+              [class.td-locked]="(locked && !isAdmin) || isDayLocked(c, day.dateKey)"
+              [title]="lockTitle(c, day.dateKey)"
               [class.td-invalid]="invalid(c, day.dateKey)">
             <div class="hours-wrap">
               <div class="range" *ngFor="let r of hoursOf(c, day.dateKey); let i = index; let n = count; trackBy: trackByIndex">
                 <input class="time-inp" type="time" step="900"
                        [value]="r.begin"
-                       [disabled]="!canEdit"
+                       [disabled]="!canEditDay(c, day.dateKey)"
                        [attr.aria-label]="c.nom + ' — ' + day.labelFull + ' — plage ' + (i + 1) + ' — heure de début'"
                        (change)="setHours(c, day.dateKey, i, 'begin', $event)" />
                 <input class="time-inp" type="time" step="900"
                        [value]="r.end"
-                       [disabled]="!canEdit"
+                       [disabled]="!canEditDay(c, day.dateKey)"
                        [attr.aria-label]="c.nom + ' — ' + day.labelFull + ' — plage ' + (i + 1) + ' — heure de fin'"
                        (change)="setHours(c, day.dateKey, i, 'end', $event)" />
-                <button type="button" class="range-btn range-del" *ngIf="canEdit && (n > 1 || r.begin || r.end)"
+                <button type="button" class="range-btn range-del" *ngIf="canEditDay(c, day.dateKey) && (n > 1 || r.begin || r.end)"
                         [attr.aria-label]="'Retirer la plage ' + (i + 1) + ' — ' + c.nom + ' — ' + day.labelFull"
                         title="Retirer cette plage" (click)="removeRange(c, day.dateKey, i)">×</button>
               </div>
-              <button type="button" class="range-btn range-add" *ngIf="canEdit"
+              <button type="button" class="range-btn range-add" *ngIf="canEditDay(c, day.dateKey)"
                       [attr.aria-label]="'Ajouter une plage horaire — ' + c.nom + ' — ' + day.labelFull"
                       title="Ajouter une plage (ex. après la pause)" (click)="addRange(c, day.dateKey)">+ plage</button>
               <span class="cell-price" *ngIf="duration(c, day.dateKey) as h">
@@ -100,18 +101,19 @@
             class="td-check"
             [class.td-today]="day.isToday"
             [class.td-weekend]="day.isWeekend"
-            [class.td-locked]="locked && !isAdmin"
+            [class.td-locked]="(locked && !isAdmin) || isDayLocked(c, day.dateKey)"
+              [title]="lockTitle(c, day.dateKey)"
             (click)="toggle(c, day.dateKey, $event)">
           <div class="cell-wrap">
             <button class="chk"
                     [class.chk-on]="isChecked(c, day.dateKey)"
                     [class.chk-admin]="isAdmin"
-                    [class.chk-locked]="locked && !isAdmin"
-                    [disabled]="!canEdit"
+                    [class.chk-locked]="(locked && !isAdmin) || isDayLocked(c, day.dateKey)"
+                    [disabled]="!canEditDay(c, day.dateKey)"
                     [attr.aria-label]="c.nom + ' — ' + day.labelFull"
                     [attr.aria-pressed]="isChecked(c, day.dateKey)"
                     type="button">
-              <span *ngIf="isChecked(c, day.dateKey)" aria-hidden="true">✓</span>
+              <span *ngIf="isChecked(c, day.dateKey)" aria-hidden="true">{{ isDayLocked(c, day.dateKey) ? '🔒' : '✓' }}</span>
             </button>
             <span class="cell-price" *ngIf="isChecked(c, day.dateKey) && c.prices?.[day.dateKey]">
               {{ c.prices![day.dateKey] | number:'1.2-2' }}&nbsp;$

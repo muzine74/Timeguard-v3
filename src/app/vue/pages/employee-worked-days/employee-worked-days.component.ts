@@ -266,9 +266,17 @@ export class EmployeeWorkedDaysComponent {
   periodDays(w: WeekState): EmployeePaymentWorkDay[] { return w.workDays.filter(d => this._inPeriod(d.date)); }
   periodTotal(w: WeekState): number { return round2(this.periodDays(w).reduce((t, d) => t + d.amount, 0)); }
 
+  /** Part déjà versée d'une journée (avant taxes). */
+  private _paidOn(w: WeekState, date: string): number { return round2(w.payments.reduce((t, p) => t + (p.byDay?.[date] ?? 0), 0)); }
+  /** Journée couverte par un versement : elle reste cochée, modifiable seulement en annulant le versement. */
+  isPaid(w: WeekState, d: EmployeePaymentWorkDay): boolean { return this._paidOn(w, d.date) > 0; }
+  isFullyPaid(w: WeekState, d: EmployeePaymentWorkDay): boolean { return this.isPaid(w, d) && this._paidOn(w, d.date) >= round2(d.amount); }
+  /** Journées qu'on peut encore cocher ou décocher. */
+  freeDays(w: WeekState): EmployeePaymentWorkDay[] { return this.periodDays(w).filter(d => !this.isPaid(w, d)); }
+
   /** Clic sur une journée : sélectionnée ↔ non sélectionnée. Le montant du versement revient au reste à verser. */
   toggleDay(w: WeekState, d: EmployeePaymentWorkDay): void {
-    if (this.isOutOfPeriod(d)) return;
+    if (this.isOutOfPeriod(d) || this.isPaid(w, d)) return;
     const selected = new Set(w.selected);
     selected.has(d.date) ? selected.delete(d.date) : selected.add(d.date);
     this._patch(w, { selected, realAmount: null, capped: false });
@@ -277,9 +285,9 @@ export class EmployeeWorkedDaysComponent {
   allSelected(w: WeekState): boolean  { const n = this.periodDays(w).length; return n > 0 && w.selected.size === n; }
   someSelected(w: WeekState): boolean { return w.selected.size > 0 && !this.allSelected(w); }
 
-  /** « Tout sélectionner » : coche toutes les journées de la période, ou les décoche si elles le sont toutes. */
+  /** « Tout sélectionner » : coche toutes les journées de la période, ou les décoche si elles le sont toutes (sauf les journées payées). */
   toggleAll(w: WeekState): void {
-    this._patch(w, { selected: this.allSelected(w) ? new Set() : new Set(this.periodDays(w).map(d => d.date)), realAmount: null, capped: false });
+    this._patch(w, { selected: new Set(this.periodDays(w).filter(d => !this.allSelected(w) || this.isPaid(w, d)).map(d => d.date)), realAmount: null, capped: false });
   }
 
   /** Total sélectionné : journées cochées, toutes dans la période affichée. */
@@ -537,9 +545,10 @@ export class EmployeeWorkedDaysComponent {
     return new Date(dateStr + 'T00:00:00').toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
   }
 
-  dayTooltip(d: EmployeePaymentWorkDay): string {
+  dayTooltip(w: WeekState, d: EmployeePaymentWorkDay): string {
     const lines = d.companies.map(c => `${c.name} — ${this.fmt(c.amount)}`);
     if (this.isOutOfPeriod(d)) lines.push('Hors de la période affichée');
+    else if (this.isPaid(w, d)) lines.push('Journée payée : annulez le versement pour la modifier');
     return lines.join('\n');
   }
 

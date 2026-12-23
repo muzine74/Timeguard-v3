@@ -68,6 +68,12 @@ export const routes: Routes = [
   },
   // Ancienne page « Profil employé » : fusionnée dans « Modifier employé »
   { path: 'employees/validation', redirectTo: 'employees/edit', pathMatch: 'full' },
+  {
+    // Validation par employé, compagnie et jour (même droit de page que la liste des pointages)
+    path: 'employees/valider-semaines',
+    canActivate: [permGuard(PERM.pointageValidate)],
+    loadComponent: () => import('./vue/pages/week-validation/week-validation.component').then(m => m.WeekValidationComponent)
+  },
   // Ancienne page « Hiérarchie » : fusionnée dans « Équipe » (/team)
   { path: 'employees/hierarchy', redirectTo: 'team', pathMatch: 'full' },
   {

@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, EventEmitter, Input, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-export interface WeekHistoryItem { weekStart: string; isLocked: boolean; }
+export interface WeekHistoryItem { weekStart: string; isLocked: boolean; status?: 'validated' | 'partial' | 'pending'; }
 
 /**
  * Historique des semaines pointées d'un employé : statut de chaque semaine, semaine affichée
@@ -28,6 +28,8 @@ export class WeekHistoryPanelComponent {
   get visibleWeeks(): WeekHistoryItem[] {
     return this.showAll() ? this.weeks : this.weeks.slice(0, this.previewSize);
   }
+
+  statusOf(w: WeekHistoryItem): 'validated' | 'partial' | 'pending' { return w.status ?? (w.isLocked ? 'validated' : 'pending'); }
 
   trackByWeek(_: number, w: WeekHistoryItem): string { return w.weekStart; }
 }

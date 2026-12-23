@@ -29,8 +29,8 @@
     <section class="section" aria-label="Pointage de la semaine">
       <app-section-header mode="employee" icon="👤"
         title="Pointage Employé" subtitle="Présences hebdomadaires par compagnie">
-        <app-date-picker (weekChange)="onWeekChange()"></app-date-picker>
-        <ng-container *ngIf="auth.canManage() || !isLocked()">
+        <app-date-picker [allowFuture]="true" (weekChange)="onWeekChange()"></app-date-picker>
+        <ng-container *ngIf="(auth.canManage() || !isLocked()) && !picking()">
           <button class="btn btn-sm btn-ghost" (click)="ptEmpSvc.selectAll(weekSvc.weekDays())">Tout ✓</button>
           <button class="btn btn-sm btn-ghost" (click)="ptEmpSvc.clearAll()">Effacer</button>
         </ng-container>
@@ -49,9 +49,16 @@
           <span *ngIf="!validating()">✅ Valider la semaine</span>
           <span *ngIf="validating()" class="spinner"></span>
         </button>
+        <button class="btn btn-outline"
+                *ngIf="auth.canValidatePointage() && !isLocked()"
+                [disabled]="!picking() && !canValidateNow"
+                [attr.aria-expanded]="picking()"
+                [title]="ptEmpSvc.isDirty() ? 'Sauvegardez d\'abord vos modifications pour pouvoir valider' : 'Choisir les compagnies et les journées ; le reste demeure disponible'"
+                (click)="picking.set(!picking())">{{ picking() ? 'Fermer' : 'Valider une partie' }}</button>
         <button class="btn btn-danger"
-                *ngIf="auth.canValidatePointage() && isLocked()"
+                *ngIf="auth.canValidatePointage() && (isLocked() || ptEmpSvc.hasValidatedDays())"
                 [disabled]="validating()"
+                title="Rouvre les journées non facturées et non payées ; les journées déjà facturées ou payées restent validées"
                 (click)="unvalidateWeek()">
           <span *ngIf="!validating()">🔓 Annuler la validation</span>
           <span *ngIf="validating()" class="spinner"></span>
@@ -65,11 +72,16 @@
           Semaine validée par l'admin
           <ng-container *ngIf="lockedAt()"> — le {{ lockedAt()! | date:'dd/MM/yyyy à HH:mm' }}</ng-container>
         </span>
+        <button type="button" class="btn btn-sm btn-outline" *ngIf="auth.canValidatePointage()" [disabled]="validating()"
+                title="Les journées déjà pointées restent validées" (click)="reopenRest()">Rouvrir les autres journées</button>
       </div>
+
+      <p class="part-note" *ngIf="!isLocked() && ptEmpSvc.hasValidatedDays()" role="status">🔒 Les journées validées ne sont plus modifiables ; les autres restent ouvertes.</p>
 
       <app-loading-spinner *ngIf="loadingDetail() || ptEmpSvc.isLoading(); else pointageTable" message="Chargement du pointage…"></app-loading-spinner>
       <ng-template #pointageTable>
-        <app-pointage-table mode="employee" [locked]="isLocked()"></app-pointage-table>
+        <app-week-validation *ngIf="picking(); else grid" [employeeId]="selectedId()" (changed)="onPartValidated($event)"></app-week-validation>
+        <ng-template #grid><app-pointage-table mode="employee" [locked]="isLocked()"></app-pointage-table></ng-template>
       </ng-template>
     </section>
 

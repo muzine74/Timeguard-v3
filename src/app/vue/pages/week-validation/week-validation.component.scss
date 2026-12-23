@@ -1,0 +1,67 @@
+.page-wrap { padding: 24px; max-width: 1200px; margin: 0 auto; @media (max-width: 639px) { padding: 16px 12px; } }
+.page-hdr  { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--accent); cursor: pointer; &:disabled { cursor: default; } }
+
+.tools  { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.search {
+  flex: 1 1 240px; min-height: 40px; padding: 8px 12px; border-radius: 9px; font-size: 13px;
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+  &:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+}
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-n { margin-left: 4px; }
+.chip  {
+  padding: 6px 12px; min-height: 40px; border-radius: 9px; font-size: 12px; font-weight: 600;
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  &.active { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), .1); }
+}
+
+// Reste visible en faisant défiler une longue liste d'employés
+.action-bar {
+  position: sticky; top: 62px; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
+}
+.pick { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sum  { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grow { flex: 1; }
+
+.emp { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); margin-bottom: 8px; }
+.emp-hdr { display: flex; align-items: center; gap: 12px; padding: 8px 14px; }
+.emp-toggle {
+  flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 8px; text-align: left;
+  background: none; border: none; color: var(--text); font-size: 14px; font-weight: 600;
+}
+.emp-name  { overflow-wrap: anywhere; }
+.emp-total { min-width: 84px; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chev { color: var(--muted); transition: transform .15s; &.open { transform: rotate(90deg); } }
+.lock { font-size: 13px; width: 18px; text-align: center; flex: none; }
+
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+.ok    { background: rgba(30,200,100,.12); border-color: rgba(30,200,100,.3); color: var(--success-text); }
+.part  { background: rgba(var(--accent-rgb), .12); border-color: rgba(var(--accent-rgb), .35); color: var(--accent); }
+.todo  { background: rgba(224,82,82,.1); border-color: rgba(224,82,82,.25); color: var(--danger-text); }
+
+.emp-body { border-top: 1px solid var(--border); }
+.table-scroll { position: relative; overflow-x: auto; &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; } }
+table { width: 100%; min-width: 720px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+thead th { padding: 8px 4px; font-size: 11px; color: var(--muted); &.today { color: var(--accent); } &.co { padding-left: 14px; } }
+td { padding: 4px; text-align: center; }
+tbody tr { border-top: 1px solid var(--border); }
+.co {
+  text-align: left; padding: 8px 14px; width: 24%; font-weight: 600;
+  position: sticky; left: 0; background: var(--surface); z-index: 1;
+  label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  @media (max-width: 639px) { width: 130px; padding: 8px 10px; }
+}
+.cell {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: 100%; min-height: 52px; padding: 4px; border-radius: 8px; cursor: pointer; color: var(--text);
+  &:hover { background: var(--surface2); }
+}
+.cell-ok { background: rgba(30,200,100,.08); border: none; &:disabled { cursor: default; } }
+.amt { font-size: 11px; font-variant-numeric: tabular-nums; }
+.hrs, .tag { font-size: 10px; color: var(--muted); }
+.none { color: var(--muted); }
+
+.emp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--border); min-height: 44px; }
+.link { font-size: 12px; font-weight: 600; color: var(--accent); &:hover { text-decoration: underline; } }

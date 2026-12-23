@@ -1,0 +1,120 @@
+<div [class.page-wrap]="!employeeId">
+  <div role="status" aria-live="polite" class="toast" [class.toast-show]="toast()" [class.toast-error]="toast()?.error">{{ toast()?.text }}</div>
+
+  <header class="page-hdr" *ngIf="!employeeId">
+    <div>
+      <h1 class="page-title">Valider les semaines</h1>
+      <p class="page-sub">Décochez les journées à revoir, puis validez le reste : elles restent disponibles pour plus tard. Seules les journées validées peuvent être payées et facturées.</p>
+    </div>
+    <app-date-picker [allowFuture]="true" (weekChange)="onWeekChange()"></app-date-picker>
+  </header>
+
+  <div class="tools" *ngIf="!employeeId">
+    <input type="search" class="search" placeholder="Rechercher un employé ou une compagnie…"
+           aria-label="Rechercher un employé ou une compagnie" [value]="search()" (input)="search.set($any($event.target).value)" />
+    <div class="chips" role="group" aria-label="Filtrer par statut de validation">
+      <button type="button" class="chip" *ngFor="let f of filters" [class.active]="filter() === f.key"
+              [attr.aria-pressed]="filter() === f.key" (click)="filter.set(f.key)">
+        <span>{{ f.label }}</span> <span class="chip-n">{{ counts()[f.key] }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="action-bar" *ngIf="visible().length">
+    <label class="pick" *ngIf="pendingCells().length">
+      <input type="checkbox" [checked]="state(pendingCells()) === 'all'" [indeterminate]="state(pendingCells()) === 'some'"
+             [disabled]="busy()" (change)="toggle(pendingCells())" />
+      <span>Tout cocher</span>
+    </label>
+    <button type="button" class="btn btn-ghost" *ngIf="!employeeId" (click)="toggleOpenAll()">{{ allOpen() ? 'Tout replier' : 'Tout déplier' }}</button>
+    <span class="grow"></span>
+    <span class="sum" *ngIf="selectedCells().length">{{ selectedTotal() | number:'1.2-2' }}&nbsp;$</span>
+    <button type="button" class="btn btn-primary" [disabled]="busy() || loading() || !selectedCells().length" (click)="validateSelection()">
+      <span *ngIf="!busy()">Valider la sélection ({{ selectedCells().length }})</span>
+      <span *ngIf="busy()" class="spinner"></span>
+    </button>
+  </div>
+
+  <div class="loading-wrap" *ngIf="loading() && !employees().length"><span class="loading-spinner"></span><span>Chargement du pointage…</span></div>
+
+  <div class="empty-state" *ngIf="error()" role="alert">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn btn-outline" (click)="load()">Réessayer</button>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading() && !error() && !visible().length">
+    <p>{{ employees().length ? 'Aucun employé ne correspond.' : 'Aucun pointage cette semaine.' }}</p>
+  </div>
+
+  <section class="emp" *ngFor="let e of visible(); trackBy: trackEmployee" [attr.aria-label]="e.employeeName">
+    <div class="emp-hdr">
+      <input type="checkbox" *ngIf="pending(cells(e)).length; else doneTpl" [checked]="state(cells(e)) === 'all'"
+             [indeterminate]="state(cells(e)) === 'some'" [disabled]="busy()"
+             [attr.aria-label]="'Sélectionner ' + e.employeeName" (change)="toggle(cells(e))" />
+      <ng-template #doneTpl><span class="lock" aria-hidden="true">🔒</span></ng-template>
+      <button type="button" class="emp-toggle" [attr.aria-expanded]="isOpen(e)" [attr.aria-controls]="'wv-' + e.employeeId" (click)="toggleOpen(e)">
+        <span class="chev" [class.open]="isOpen(e)" aria-hidden="true">▸</span>
+        <span class="emp-name">{{ e.employeeName }}</span>
+      </button>
+      <span class="badge" [class.ok]="e.status === 'validated'" [class.part]="e.status === 'partial'" [class.todo]="e.status === 'pending'">
+        <ng-container [ngSwitch]="e.status">
+          <span *ngSwitchCase="'validated'">✓ Validée</span>
+          <span *ngSwitchCase="'partial'">Partielle ({{ validatedCount(e) }}/{{ cells(e).length }})</span>
+          <span *ngSwitchDefault>À valider</span>
+        </ng-container>
+      </span>
+      <span class="emp-total">{{ total(e) | number:'1.2-2' }}&nbsp;$</span>
+    </div>
+
+    <div class="emp-body" *ngIf="isOpen(e)" [id]="'wv-' + e.employeeId">
+      <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="'Pointage de la semaine — ' + e.employeeName">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" class="co">Compagnie</th>
+              <th scope="col" *ngFor="let d of weekSvc.weekDays(); trackBy: trackDay" [class.today]="d.isToday">{{ d.labelShort }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of e.companies; trackBy: trackCompany">
+              <th scope="row" class="co">
+                <label>
+                  <input type="checkbox" *ngIf="pending(companyCells(e, c)).length" [checked]="state(companyCells(e, c)) === 'all'"
+                         [indeterminate]="state(companyCells(e, c)) === 'some'" [disabled]="busy()" (change)="toggle(companyCells(e, c))" />
+                  <span class="lock" *ngIf="!pending(companyCells(e, c)).length" aria-hidden="true">🔒</span>
+                  <span>{{ c.companyName }}</span>
+                </label>
+              </th>
+              <td *ngFor="let d of weekSvc.weekDays(); trackBy: trackDay">
+                <ng-container *ngIf="dayOf(c, d.dateKey) as day; else none">
+                  <label class="cell" *ngIf="!day.isValidated">
+                    <input type="checkbox" [checked]="isSelected(e, c, day)" [disabled]="busy()"
+                           [attr.aria-label]="e.employeeName + ' — ' + c.companyName + ' — ' + d.labelFull" (change)="toggleDay(e, c, day)" />
+                    <ng-container *ngTemplateOutlet="amount; context: { $implicit: day }"></ng-container>
+                  </label>
+                  <button type="button" class="cell cell-ok" *ngIf="day.isValidated" [disabled]="busy() || !!day.lockReason"
+                          [title]="lockedTitle(day)" (click)="cancelDay(e, c, day)">
+                    <span class="sr-only">{{ e.employeeName }} — {{ c.companyName }} — {{ d.labelFull }}</span>
+                    <span class="lock">🔒</span>
+                    <ng-container *ngTemplateOutlet="amount; context: { $implicit: day }"></ng-container>
+                    <span class="tag" *ngIf="day.lockReason">{{ day.lockReason === 'paid' ? 'Payée' : 'Facturée' }}</span>
+                  </button>
+                </ng-container>
+                <ng-template #none><span class="none" aria-hidden="true">·</span></ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="emp-foot" *ngIf="!employeeId || cancellable(e).length">
+        <a class="link" *ngIf="!employeeId" [routerLink]="['/employees', e.employeeId]">Ouvrir le pointage</a>
+        <button type="button" class="btn btn-danger" *ngIf="cancellable(e).length" [disabled]="busy()" (click)="cancelEmployee(e)">Annuler la validation</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<ng-template #amount let-day>
+  <span class="amt">{{ day.amount | number:'1.2-2' }}&nbsp;$</span>
+  <span class="hrs" *ngIf="day.hours !== null">{{ day.hours | number:'1.0-2' }}&nbsp;h</span>
+</ng-template>

@@ -198,6 +198,7 @@ export class NavbarComponent {
       ] },
       { title: 'Pointage', items: [
         { label: 'Pointage employé',   icon: 'list',  link: '/employees', exact: true, show: () => this.has('employees.view') },
+        { label: 'Valider les semaines', icon: 'clock', link: '/employees/valider-semaines', show: () => this.has('pointage.validate') },
       ] },
       { title: 'Affectations', items: [
         // Page unique : mode « Par employé » (/companies/assign), sinon « Par compagnie » (/employees/assign)

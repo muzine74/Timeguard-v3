@@ -54,6 +54,7 @@ export class HelpComponent {
     ] },
     { id: 'combinaisons',   title: 'Employé et compagnie : les combinaisons',   perms: [PERM.companiesEdit, PERM.employeesEdit, PERM.pointageValidate] },
     { id: 'validation',     title: 'Valider le pointage',                       perms: [PERM.pointageValidate], links: [
+      { label: 'Valider les semaines', link: '/employees/valider-semaines', perms: [PERM.pointageValidate] },
       { label: 'Pointage employé', link: '/employees',            perms: [PERM.employeesView] },
     ] },
     { id: 'facturation',    title: 'Facturer vos compagnies',                   perms: [PERM.invoicesView, PERM.invoicesEdit, PERM.invoicesSend], links: [

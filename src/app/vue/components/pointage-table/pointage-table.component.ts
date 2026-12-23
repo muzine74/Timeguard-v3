@@ -38,6 +38,13 @@ export class PointageTableComponent {
 
   /** Vrai si la cellule est cliquable */
   get canEdit(): boolean { return this.isAdmin || !this.locked; }
+  /** Journée validée séparément ou déjà payée : verrouillée même si la semaine est ouverte. */
+  isDayLocked(c: Compagnie, dk: string): boolean { return !this.isAdmin && this.ptEmpSvc.isFixed(c, dk); }
+  lockTitle(c: Compagnie, dk: string): string {
+    if (!this.isDayLocked(c, dk)) return '';
+    return this.ptEmpSvc.paidDates().has(dk) ? "Journée payée : annulez d'abord le versement pour la modifier" : 'Journée validée';
+  }
+  canEditDay(c: Compagnie, dk: string): boolean { return this.canEdit && !this.isDayLocked(c, dk); }
 
   isChecked(c: Compagnie, dk: string): boolean {
     return this.isAdmin
@@ -47,7 +54,7 @@ export class PointageTableComponent {
 
   toggle(c: Compagnie, dk: string, e: Event): void {
     e.stopPropagation();
-    if (!this.canEdit) return;
+    if (!this.canEditDay(c, dk)) return;
     this.isAdmin
       ? this.admSvc.toggle(c.id, dk)
       : this.ptEmpSvc.toggle(c.id, dk);
@@ -55,14 +62,14 @@ export class PointageTableComponent {
 
   // ── Lignes horaires ───────────────────────────────────────────────────
   hoursOf(c: Compagnie, dk: string) { return this.ptEmpSvc.hoursOf(c, dk); }
-  addRange(c: Compagnie, dk: string): void    { if (this.canEdit) this.ptEmpSvc.addRange(c.id, dk); }
-  removeRange(c: Compagnie, dk: string, i: number): void { if (this.canEdit) this.ptEmpSvc.removeRange(c.id, dk, i); }
+  addRange(c: Compagnie, dk: string): void    { if (this.canEditDay(c, dk)) this.ptEmpSvc.addRange(c.id, dk); }
+  removeRange(c: Compagnie, dk: string, i: number): void { if (this.canEditDay(c, dk)) this.ptEmpSvc.removeRange(c.id, dk, i); }
   duration(c: Compagnie, dk: string): number | null { return PointageEmployeeService.duration(c.hours?.[dk]); }
   invalid(c: Compagnie, dk: string): boolean { return PointageEmployeeService.isInvalid(c.hours?.[dk]); }
   totalHours(c: Compagnie): number { return this.ptEmpSvc.totalHours(c, this.weekDays); }
 
   setHours(c: Compagnie, dk: string, index: number, field: 'begin' | 'end', e: Event): void {
-    if (!this.canEdit) return;
+    if (!this.canEditDay(c, dk)) return;
     this.ptEmpSvc.setHours(c.id, dk, index, field, (e.target as HTMLInputElement).value);
   }
 

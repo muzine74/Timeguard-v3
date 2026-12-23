@@ -93,10 +93,11 @@
               </button>
             </h3>
             <label class="check-all" *ngIf="isWeekOpen(w) && periodDays(w).length">
-              <input type="checkbox" [checked]="allSelected(w)" [indeterminate]="someSelected(w)" (change)="toggleAll(w)" />
+              <input type="checkbox" [disabled]="!freeDays(w).length" [checked]="allSelected(w)" [indeterminate]="someSelected(w)" (change)="toggleAll(w)" />
               Tout sélectionner
             </label>
             <div class="week-total">
+              <span class="status st-pending" *ngIf="w.isPartial" title="Seules les journées validées sont affichées et payables">Validée en partie</span>
               <span class="status st-none" *ngIf="!hasPayments(w)">Non enregistrée</span>
               <span class="status st-done" *ngIf="isSettled(w)">✓ Transférée en entier</span>
               <span class="status st-pending" *ngIf="hasPayments(w) && !isSettled(w)">
@@ -112,15 +113,17 @@
           <div class="week-body" [id]="'wk-' + w.key" *ngIf="isWeekOpen(w)">
           <div class="day-grid" *ngIf="w.workDays.length">
             <button type="button" class="day-chip" *ngFor="let d of w.workDays; trackBy: trackByDate"
-                    [class.selected]="isSelected(w, d)" [class.out-period]="isOutOfPeriod(d)"
-                    [attr.aria-pressed]="isOutOfPeriod(d) ? null : isSelected(w, d)" [disabled]="isOutOfPeriod(d)"
-                    (click)="toggleDay(w, d)" [title]="dayTooltip(d)">
-              <span class="chip-check" aria-hidden="true">{{ isSelected(w, d) ? '✓' : '' }}</span>
+                    [class.selected]="isSelected(w, d)" [class.out-period]="isOutOfPeriod(d)" [class.paid]="!isOutOfPeriod(d) && isPaid(w, d)"
+                    [attr.aria-pressed]="isOutOfPeriod(d) ? null : isSelected(w, d)" [disabled]="isOutOfPeriod(d) || isPaid(w, d)"
+                    (click)="toggleDay(w, d)" [title]="dayTooltip(w, d)">
+              <span class="chip-check" aria-hidden="true">{{ isPaid(w, d) && !isOutOfPeriod(d) ? '🔒' : isSelected(w, d) ? '✓' : '' }}</span>
               <span class="day-name">{{ dayLabel(d.date) }}</span>
               <span class="day-amount">{{ fmt(d.amount) }}</span>
+              <span class="day-tag" *ngIf="!isOutOfPeriod(d) && isPaid(w, d)">{{ isFullyPaid(w, d) ? 'Payée' : 'Payée en partie' }}</span>
               <span class="sr-only" *ngIf="isOutOfPeriod(d)"> (hors de la période affichée : non comptée)</span>
             </button>
           </div>
+          <p class="paid-hint" *ngIf="hasPayments(w)">🔒 Une journée payée ne peut plus être modifiée. Pour la changer, annulez d'abord son versement.</p>
           <div class="week-empty" *ngIf="!w.workDays.length">Plus aucun pointage dans cette semaine.</div>
 
           <!-- Où en est la semaine : total sélectionné − déjà versé = reste à verser (montants avant taxes) -->

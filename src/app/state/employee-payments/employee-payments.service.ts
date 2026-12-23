@@ -55,6 +55,8 @@ export interface EmployeeInstallmentPayload {
 export interface EmployeePaymentWeek {
   weekStart: string;          // yyyy-MM-dd (lundi)
   weekEnd: string;            // yyyy-MM-dd (dimanche)
+  /** Semaine validée en partie : seules ses journées validées sont listées et payables. */
+  isPartial?: boolean;
   total: number;
   amountPaid: number | null;  // montant AVANT taxes ; null = jamais enregistré
   /** Taxes figées à l'enregistrement ; null = jamais enregistré ou paiement antérieur à cette fonction. */

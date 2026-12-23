@@ -115,6 +115,8 @@ export interface Compagnie {
   hourlyRate?: number;
   /** Plages horaires saisies par dateKey (plusieurs par jour ; total du jour = somme). */
   hours?:      Record<string, HourEntry[]>;
+  /** Journées validées (dateKey) : verrouillées même si la semaine ne l'est pas. */
+  validated?:  Record<string, boolean>;
 }
 
 export interface HourEntry { begin: string; end: string; }
@@ -165,6 +167,8 @@ export interface TimeLogQueryResultDto {
   hourlyRate?: number | null;
   /** Plages horaires de la journée (pointage en heures). */
   ranges?:     HourEntry[] | null;
+  /** Journée validée : non modifiable. */
+  isValidated?: boolean;
 }
 
 // ── Compagnie (formulaire création) ──────────────────────

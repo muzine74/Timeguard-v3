@@ -371,6 +371,8 @@
       <h2>Valider le pointage</h2>
       <ng-container *ngTemplateOutlet="pageLinks; context: { $implicit: 'validation' }"></ng-container>
       <p>La validation verrouille la semaine d'un employé et fige son historique. Seules les semaines validées peuvent être facturées et payées.</p>
+      <p>Sur la page de l'employé, « Valider une partie » valide seulement les compagnies et les journées choisies : les autres restent disponibles pour être pointées et validées plus tard. « Valider la semaine » verrouille les sept jours ; « Rouvrir les autres journées » rend alors disponibles celles qui ne sont pas pointées.</p>
+      <p>« Valider les semaines » permet de choisir les employés, les compagnies et les journées : une journée validée est verrouillée, payable et facturable, les autres restent modifiables. Une journée déjà payée ou facturée ne peut plus être rouverte.</p>
 
       <svg class="diagram" viewBox="0 0 760 290" role="img" aria-label="Seule une semaine validée est facturée et payée" font-size="13">
         <defs>

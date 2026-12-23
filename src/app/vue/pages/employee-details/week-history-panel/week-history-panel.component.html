@@ -15,8 +15,9 @@
         Semaine du {{ w.weekStart | date:'dd/MM/yyyy' }}
         <span class="wh-here" *ngIf="w.weekStart === currentWeek">· affichée</span>
       </span>
-      <span class="wh-badge wh-ok"  *ngIf=" w.isLocked">✓ Validé</span>
-      <span class="wh-badge wh-nok" *ngIf="!w.isLocked">À valider</span>
+      <span class="wh-badge wh-ok"   *ngIf="statusOf(w) === 'validated'">✓ Validé</span>
+      <span class="wh-badge wh-part" *ngIf="statusOf(w) === 'partial'">Validée en partie</span>
+      <span class="wh-badge wh-nok"  *ngIf="statusOf(w) === 'pending'">À valider</span>
     </button>
     <button type="button" class="wh-more" *ngIf="weeks.length > previewSize"
             (click)="showAll.set(!showAll())">

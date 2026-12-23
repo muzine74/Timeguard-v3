@@ -19,6 +19,7 @@ import { NoteAlertService } from '../../../state/notes/note-alert.service';
 import { NoteAlertRefs } from '../../../state/notes/notes.service';
 import { EmployeeListPanelComponent }   from './employee-list-panel/employee-list-panel.component';
 import { EmployeeProfileCardComponent } from './employee-profile-card/employee-profile-card.component';
+import { WeekValidationComponent } from '../week-validation/week-validation.component';
 import { WeekHistoryPanelComponent, WeekHistoryItem } from './week-history-panel/week-history-panel.component';
 
 /**
@@ -33,7 +34,7 @@ import { WeekHistoryPanelComponent, WeekHistoryItem } from './week-history-panel
         CommonModule,
         SectionHeaderComponent, StatsBarComponent, DatePickerComponent,
         PointageTableComponent, LoadingSpinnerComponent, NoteInlineComponent,
-        EmployeeListPanelComponent, EmployeeProfileCardComponent, WeekHistoryPanelComponent,
+        EmployeeListPanelComponent, EmployeeProfileCardComponent, WeekHistoryPanelComponent, WeekValidationComponent,
     ],
     templateUrl: './employee-details.component.html',
     styleUrls: ['./employee-details.component.scss']
@@ -59,6 +60,8 @@ export class EmployeeDetailsComponent implements OnInit {
   readonly isLocked: Signal<boolean>        = this.saveSvc.isLocked;
   readonly lockedAt: Signal<string | null>  = this.saveSvc.lockedAt;
   validating = signal(false);
+  /** Choix des compagnies et des journées à valider (à la place du tableau de saisie). */
+  picking    = signal(false);
 
   // ── Message temporaire ──────────────────────────────────────────────────
   saved      = signal(false);
@@ -112,6 +115,7 @@ export class EmployeeDetailsComponent implements OnInit {
   selectEmployee(id: string): void {
     if (id === this._lastEmpId) return;
     this._lastEmpId = id;
+    this.picking.set(false);
     this.selectedId.set(id);
     this.noteRefs.set({ employeeIds: [id] });
     this.detailError.set('');
@@ -148,6 +152,7 @@ export class EmployeeDetailsComponent implements OnInit {
     const week = this.weekSvc.weekKey();
     const id   = this.selectedId();
     if (week === this._lastWeek) return;
+    this.picking.set(false);
 
     this._lastWeek = week;
     if (id) this._loadWeekData(id, week);
@@ -188,7 +193,8 @@ export class EmployeeDetailsComponent implements OnInit {
     this.noteAlerts.check({ employeeIds: [empId] }, `Validation du pointage — ${this.selected()?.employeeName ?? ''}`);
     this.saveSvc.validateWeek(empId, week, adminId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this._refreshAfterValidationChange(empId, week);
+        this._reloadAfterValidation(empId, week);
+        if (this.selectedId() === empId) this.picking.set(false);
         this.showToast('✓ Semaine validée — pointage verrouillé.', false, 4000);
         this.validating.set(false);
       },
@@ -206,12 +212,11 @@ export class EmployeeDetailsComponent implements OnInit {
 
     this.validating.set(true);
     this.saveSvc.unvalidateWeek(empId, week).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this._refreshAfterValidationChange(empId, week);
-        // Semaine rouverte : recharge ses pointages (la version en cache était verrouillée)
-        this.ptEmpSvc.clearCache();
-        this.ptEmpSvc.load(week, empId, () => this.admSvc.load(week, empId));
-        this.showToast('🔓 Validation annulée.', false, 4000);
+      next: (res: any) => {
+        this._reloadAfterValidation(empId, week);
+        if (this.selectedId() === empId) this.picking.set(false);
+        // Journées déjà facturées ou payées : elles restent validées, le message de l'API le précise
+        this.showToast(res?.kept ? `🔓 ${res.message}` : '🔓 Validation annulée.', false, res?.kept ? 7000 : 4000);
         this.validating.set(false);
       },
       error: (err: any) => {
@@ -219,6 +224,34 @@ export class EmployeeDetailsComponent implements OnInit {
         this.validating.set(false);
       },
     });
+  }
+
+  /** Semaine verrouillée : les journées pointées restent validées, les autres redeviennent modifiables. */
+  reopenRest(): void {
+    const empId = this.selectedId();
+    const week  = this.weekSvc.weekKey();
+    if (!empId) return;
+
+    this.validating.set(true);
+    this.saveSvc.reopenRest(empId, week).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this._reloadAfterValidation(empId, week);
+        this.showToast('🔓 Les autres journées sont de nouveau disponibles.', false, 4000);
+        this.validating.set(false);
+      },
+      error: (err: any) => {
+        this.showToast(err?.error?.message ?? '✕ Erreur lors de la réouverture.', true, 4000);
+        this.validating.set(false);
+      },
+    });
+  }
+
+  /** Une partie de la semaine vient d'être validée (ou rouverte) : retour au tableau, à jour. */
+  onPartValidated(message: string): void {
+    const empId = this.selectedId();
+    this.picking.set(false);
+    if (empId) this._reloadAfterValidation(empId, this.weekSvc.weekKey());
+    this.showToast(message, false, 4000);
   }
 
   // ── Chargements ─────────────────────────────────────────────────────────
@@ -239,6 +272,13 @@ export class EmployeeDetailsComponent implements OnInit {
     this.saveSvc.loadCumulativeEarnings(empId);
     this._loadWeekStatuses();
     this._loadWeekHistory(empId);
+  }
+
+  /** Idem + pointages relus : chaque journée porte son état validé (la version en mémoire est périmée). */
+  private _reloadAfterValidation(empId: string, week: string): void {
+    this._refreshAfterValidationChange(empId, week);
+    this.ptEmpSvc.clearCache();
+    if (this.selectedId() === empId && this.weekSvc.weekKey() === week) this.ptEmpSvc.load(week, empId, () => this.admSvc.load(week, empId));
   }
 
   private _loadWeekStatuses(): void {

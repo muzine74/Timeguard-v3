@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { WeekService } from '../../../state/pointage/week.service';
@@ -10,8 +10,10 @@ import { WeekService } from '../../../state/pointage/week.service';
     templateUrl: './date-picker.component.html',
     styleUrls: ['./date-picker.component.scss']
 })
-export class DatePickerComponent {
+export class DatePickerComponent implements OnDestroy {
   @Output() weekChange = new EventEmitter<Date>();
+  /** Vrai : les semaines futures sont permises (Valider les semaines, Pointage employé) ; sinon la semaine courante est le maximum. */
+  @Input() allowFuture = false;
 
   months = ['Janvier','Février','Mars','Avril','Mai','Juin',
             'Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
@@ -24,6 +26,7 @@ export class DatePickerComponent {
   get maxYear():  number { return this._currentWeekStart().getFullYear(); }
 
   isMonthDisabled(month: number): boolean {
+    if (this.allowFuture) return false;
     const d = this.d;
     if (d.getFullYear() < this.maxYear) return false;
     if (d.getFullYear() > this.maxYear) return true;
@@ -31,6 +34,12 @@ export class DatePickerComponent {
   }
 
   constructor(public svc: WeekService) {}
+
+  // La semaine choisie est partagée entre les pages : en quittant une page qui permet le futur sur une semaine future,
+  // on revient à la semaine courante pour que les pages plafonnées (Pointage) ne s'ouvrent pas sur une semaine future.
+  ngOnDestroy(): void {
+    if (this.allowFuture && this.svc.anchor() > this._currentWeekStart()) this.svc.goToday();
+  }
 
   get d()         { return this.svc.anchor(); }
   get dayName()   { return this.days[this.d.getDay()]; }
@@ -47,12 +56,13 @@ export class DatePickerComponent {
     return today;
   }
 
-  // Vrai si la semaine affichée est déjà la semaine courante
+  // Vrai si la semaine affichée est le maximum permis (semaine courante, sauf si les semaines futures sont permises)
   get isCurrentWeek(): boolean {
-    return this.svc.anchor().getTime() >= this._currentWeekStart().getTime();
+    return !this.allowFuture && this.svc.anchor().getTime() >= this._currentWeekStart().getTime();
   }
 
   private _clamp(d: Date): Date {
+    if (this.allowFuture) return d;
     const max = this._currentWeekStart();
     return d > max ? max : d;
   }
@@ -73,7 +83,7 @@ export class DatePickerComponent {
     if (this.isCurrentWeek) return;  // bloqué — déjà à la semaine max
     this.svc.shift(7);
     // Re-vérifier après le shift
-    if (this.svc.anchor() > this._currentWeekStart()) {
+    if (!this.allowFuture && this.svc.anchor() > this._currentWeekStart()) {
       this.svc.setDate(this._currentWeekStart());
     }
     this.weekChange.emit(this.svc.anchor());

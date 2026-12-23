@@ -49,6 +49,22 @@ export class PointageEmployeeService {
         ds + (c.pointages?.[d.dateKey] ? (c.prices?.[d.dateKey] ?? 0) : 0), 0), 0);
   });
 
+  /** Part de weekTotal dont la journée n'est pas encore validée. */
+  readonly pendingTotal = computed(() => {
+    const days = this._week.weekDays();
+    return this._compagnies().reduce((s, c) => s + days.reduce((ds, d) =>
+      ds + (c.pointages?.[d.dateKey] && !c.validated?.[d.dateKey] ? (c.prices?.[d.dateKey] ?? 0) : 0), 0), 0);
+  });
+  /** La semaine affichée a des journées validées séparément. */
+  readonly hasValidatedDays = computed(() => this._compagnies().some(c => Object.values(c.validated ?? {}).some(Boolean)));
+
+  /** Journées payées de la semaine affichée : non modifiables (toutes compagnies) tant que le versement n'est pas annulé. */
+  private _paidDates = signal<ReadonlySet<string>>(new Set());
+  readonly paidDates = this._paidDates.asReadonly();
+  setPaidDates(dates: string[]): void { this._paidDates.set(new Set(dates)); }
+  /** Journée validée ou payée : ni cochée, ni décochée, ni modifiée. */
+  isFixed(c: Compagnie, dk: string): boolean { return !!c.validated?.[dk] || this._paidDates().has(dk); }
+
   constructor(private http: HttpClient, private _week: WeekService) {}
 
   load(weekKey: string, employeeId?: string, onLoaded?: () => void): void {
@@ -136,6 +152,7 @@ export class PointageEmployeeService {
       }
       if (log.workDate && log.workDate !== '0001-01-01') {
         comp.pointages[log.workDate] = true;
+        if (log.isValidated) (comp.validated ??= {})[log.workDate] = true;
         if (log.clientPrice > 0) comp.prices[log.workDate] = log.clientPrice;
         if (log.ranges?.length)
           comp.hours[log.workDate] = log.ranges.map(r => ({ begin: r.begin, end: r.end }));
@@ -195,7 +212,7 @@ export class PointageEmployeeService {
 
   private _updateRanges(compId: number, dk: string, fn: (c: Compagnie, ranges: HourEntry[]) => HourEntry[]): void {
     this._compagnies.update(l => l.map(c => {
-      if (c.id !== compId) return c;
+      if (c.id !== compId || this.isFixed(c, dk)) return c;
       const ranges = fn(c, this.hoursOf(c, dk).map(r => ({ ...r })));
       const hours  = { ...c.hours, [dk]: ranges };
       const dur    = PointageEmployeeService.duration(ranges);
@@ -239,7 +256,7 @@ export class PointageEmployeeService {
 
   toggle(compId: number, dateKey: string): void {
     this._compagnies.update(l => l.map(c => {
-      if (c.id !== compId) return c;
+      if (c.id !== compId || this.isFixed(c, dateKey)) return c;
       const isNowChecked = !c.pointages?.[dateKey];
       const newPrices = { ...c.prices };
       // Injecter le prix du calendrier si la case est cochée pour la première fois
@@ -323,13 +340,18 @@ export class PointageEmployeeService {
   selectAll(days: WeekDay[]): void {
     // Les lignes horaires se saisissent heure par heure : « tout cocher » ne les touche pas
     this._compagnies.update(l => l.map(c => c.hourly ? c : ({
-      ...c, pointages: Object.fromEntries(days.map(d => [d.dateKey, true]))
+      ...c, pointages: Object.fromEntries(days.map(d => [d.dateKey, this.isFixed(c, d.dateKey) ? !!c.pointages?.[d.dateKey] : true]))
     })));
     if (this._currentWeek) this._cache.set(this._cacheKey(this._currentWeek), this._snapshotFull());
   }
 
   clearAll(): void {
-    this._compagnies.update(l => l.map(c => c.hourly ? { ...c, pointages: {}, hours: {}, prices: {} } : { ...c, pointages: {} }));
+    // Les journées validées ou payées restent en place
+    const keep = <T>(c: Compagnie, m: Record<string, T> | undefined): Record<string, T> =>
+      Object.fromEntries(Object.entries(m ?? {}).filter(([k]) => this.isFixed(c, k)));
+    this._compagnies.update(l => l.map(c => c.hourly
+      ? { ...c, pointages: keep(c, c.pointages), hours: keep(c, c.hours), prices: keep(c, c.prices) }
+      : { ...c, pointages: keep(c, c.pointages) }));
     if (this._currentWeek) this._cache.set(this._cacheKey(this._currentWeek), this._snapshotFull());
   }
 

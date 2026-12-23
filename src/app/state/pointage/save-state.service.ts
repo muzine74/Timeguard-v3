@@ -8,10 +8,10 @@ import { PointageEmployeeService } from './pointage-employee.service';
 import { PointageAdminService } from './pointage-admin.service';
 
 export interface DashStats    { emp: number; adm: number; companies: number; days: number; weekTotal: number; }
-export interface PointageStatus { isLocked: boolean; validatedAt?: string; validatedById?: string; }
+export interface PointageStatus { isLocked: boolean; paidDates?: string[]; validatedAt?: string; validatedById?: string; }
 
 export interface CompanyEarnings { companyId: string; companyName: string; visits: number; subtotal: number; unitPrice: number; isHourly?: boolean; hours?: number; }
-export interface WeekEarnings    { totalGain: number; isLocked: boolean; validatedAt?: string; companies: CompanyEarnings[]; }
+export interface WeekEarnings    { totalGain: number; pendingGain?: number; isLocked: boolean; validatedAt?: string; companies: CompanyEarnings[]; }
 
 @Injectable({ providedIn: 'root' })
 export class SaveStateService {
@@ -68,7 +68,7 @@ export class SaveStateService {
     const pastTotal = Object.entries(this._nonValidatedMap())
       .filter(([w]) => w !== currentWeek)
       .reduce((s, [, g]) => s + g, 0);
-    return pastTotal + (this._locked() ? 0 : this._ptEmp.weekTotal());
+    return pastTotal + (this._locked() ? 0 : this._ptEmp.pendingTotal());
   });
 
   constructor(
@@ -89,7 +89,7 @@ export class SaveStateService {
   }
 
   getEmployeeWeekHistory(employeeId: string) {
-    return this.http.get<{ weekStart: string; isLocked: boolean }[]>(
+    return this.http.get<{ weekStart: string; isLocked: boolean; status?: 'validated' | 'partial' | 'pending' }[]>(
       `/api/pointage/${employeeId}/weeks`
     );
   }
@@ -133,7 +133,8 @@ export class SaveStateService {
         const mapRecord: Record<string, number> = {};
         const listItems: { weekStart: string; totalGain: number }[] = [];
         unlocked.forEach((w, i) => {
-          const g = earnings[i]?.totalGain ?? 0;
+          // Semaine validée en partie : seules ses journées encore à valider comptent
+          const g = earnings[i]?.pendingGain ?? earnings[i]?.totalGain ?? 0;
           if (g > 0) {
             mapRecord[w.weekStart] = g;
             listItems.push({ weekStart: w.weekStart, totalGain: g });
@@ -152,11 +153,13 @@ export class SaveStateService {
   loadStatus(employeeId: string, weekKey: string): void {
     if (!employeeId) return;
     const n = ++this._seq.status;
+    this._ptEmp.setPaidDates([]);
     this.http.get<PointageStatus>(`/api/pointage/${employeeId}/${weekKey}/status`).subscribe({
       next: s => {
         if (n !== this._seq.status) return;   // réponse d'une demande remplacée depuis
         this._locked.set(s.isLocked);
         this._lockedAt.set(s.validatedAt ?? null);
+        this._ptEmp.setPaidDates(s.paidDates ?? []);
       },
       error: () => { if (n === this._seq.status) this._locked.set(false); },
     });
@@ -168,6 +171,11 @@ export class SaveStateService {
 
   unvalidateWeek(employeeId: string, weekKey: string) {
     return this.http.delete(`/api/pointage/${employeeId}/${weekKey}/validate`);
+  }
+
+  /** Semaine verrouillée : garde validées les journées pointées, rouvre le reste. */
+  reopenRest(employeeId: string, weekKey: string) {
+    return this.http.post(`/api/pointage/${employeeId}/${weekKey}/reopen-rest`, {});
   }
 
   async save(): Promise<boolean> {

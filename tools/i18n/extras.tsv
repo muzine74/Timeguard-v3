@@ -575,3 +575,44 @@ P	Facture {0} renvoyée à {1}.	Invoice {0} resent to {1}.	Factura {0} reenviada
 P	Envoyée — renvoyer la facture {0}	Sent — resend invoice {0}	Enviada — reenviar la factura {0}	Inviata — invia di nuovo la fattura {0}
 E	Code client	Customer code	Código de cliente	Codice cliente
 E	Imprimé sur la facture seulement s'il est renseigné.	Printed on the invoice only when filled in.	Se imprime en la factura solo si está completado.	Stampato sulla fattura solo se compilato.
+E	Valider les semaines	Approve weeks	Validar las semanas	Convalida le settimane
+E	Rechercher un employé ou une compagnie…	Search for an employee or a company…	Buscar un empleado o una empresa…	Cerca un dipendente o un'azienda…
+E	Rechercher un employé ou une compagnie	Search for an employee or a company	Buscar un empleado o una empresa	Cerca un dipendente o un'azienda
+E	Partielles	Partial	Parciales	Parziali
+E	Validées	Approved	Validadas	Convalidate
+E	✓ Validée	✓ Approved	✓ Validada	✓ Convalidata
+E	Validée en partie	Partly approved	Validada en parte	Convalidata in parte
+E	Tout cocher	Check all	Marcar todo	Seleziona tutto
+E	Aucun employé ne correspond.	No matching employee.	Ningún empleado coincide.	Nessun dipendente corrispondente.
+E	Aucun pointage cette semaine.	No time entries this week.	Ningún fichaje esta semana.	Nessuna timbratura questa settimana.
+E	Ouvrir le pointage	Open timesheet	Abrir el fichaje	Apri le timbrature
+E	Payée	Paid	Pagada	Pagata
+E	Facturée	Invoiced	Facturada	Fatturata
+E	Journée validée	Approved day	Día validado	Giorno convalidato
+E	Validée et déjà payée	Approved and already paid	Validada y ya pagada	Convalidata e già pagata
+E	Validée et déjà facturée	Approved and already invoiced	Validada y ya facturada	Convalidata e già fatturata
+E	Validée — cliquer pour annuler la validation	Approved — click to cancel the approval	Validada — haga clic para anular la validación	Convalidata — clicca per annullare la convalida
+E	Annuler la validation	Cancel approval	Anular la validación	Annulla la convalida
+E	Annuler la validation de cette journée ?	Cancel the approval of this day?	¿Anular la validación de este día?	Annullare la convalida di questo giorno?
+E	Annuler la validation de ces journées ?	Cancel the approval of these days?	¿Anular la validación de estos días?	Annullare la convalida di questi giorni?
+E	✓ 1 journée validée.	✓ 1 day approved.	✓ 1 día validado.	✓ 1 giorno convalidato.
+E	🔒 Les journées validées ne sont plus modifiables ; les autres restent ouvertes.	🔒 Approved days can no longer be edited; the others stay open.	🔒 Los días validados ya no se pueden modificar; los demás siguen abiertos.	🔒 I giorni convalidati non sono più modificabili; gli altri restano aperti.
+E	Seules les journées validées sont affichées et payables	Only approved days are shown and payable	Solo se muestran y se pagan los días validados	Solo i giorni convalidati sono mostrati e pagabili
+E	« Valider les semaines » permet de choisir les employés, les compagnies et les journées : une journée validée est verrouillée, payable et facturable, les autres restent modifiables. Une journée déjà payée ou facturée ne peut plus être rouverte.	“Approve weeks” lets you choose the employees, companies and days: an approved day is locked, payable and billable; the others can still be edited. A day already paid or invoiced can no longer be reopened.	«Validar las semanas» permite elegir los empleados, las empresas y los días: un día validado queda bloqueado, pagable y facturable; los demás siguen modificables. Un día ya pagado o facturado no puede reabrirse.	«Convalida le settimane» permette di scegliere dipendenti, aziende e giorni: un giorno convalidato è bloccato, pagabile e fatturabile; gli altri restano modificabili. Un giorno già pagato o fatturato non può più essere riaperto.
+P	Valider la sélection ({0})	Approve selection ({0})	Validar la selección ({0})	Convalida la selezione ({0})
+P	Partielle ({0}/{1})	Partial ({0}/{1})	Parcial ({0}/{1})	Parziale ({0}/{1})
+P	✓ {0} journées validées.	✓ {0} days approved.	✓ {0} días validados.	✓ {0} giorni convalidati.
+P	{0} — {1} journée(s). Les journées déjà payées ou facturées restent validées.	{0} — {1} day(s). Days already paid or invoiced stay approved.	{0} — {1} día(s). Los días ya pagados o facturados siguen validados.	{0} — {1} giorno/i. I giorni già pagati o fatturati restano convalidati.
+E	Décochez les journées à revoir, puis validez le reste : elles restent disponibles pour plus tard. Seules les journées validées peuvent être payées et facturées.	Uncheck the days to review, then approve the rest: they stay available for later. Only approved days can be paid and invoiced.	Desmarque los días por revisar y valide el resto: siguen disponibles para más tarde. Solo los días validados pueden pagarse y facturarse.	Deseleziona i giorni da rivedere e convalida il resto: restano disponibili per dopo. Solo i giorni convalidati possono essere pagati e fatturati.
+E	Valider une partie	Validate part	Validar una parte	Convalida una parte
+E	Rouvrir les autres journées	Reopen the other days	Reabrir los demás días	Riapri gli altri giorni
+E	Les journées déjà pointées restent validées	Days already logged stay approved	Los días ya registrados siguen validados	I giorni già registrati restano convalidati
+E	Choisir les compagnies et les journées ; le reste demeure disponible	Choose the companies and days; the rest stays available	Elegir las empresas y los días; el resto sigue disponible	Scegli le aziende e i giorni; il resto rimane disponibile
+E	🔓 Les autres journées sont de nouveau disponibles.	🔓 The other days are available again.	🔓 Los demás días vuelven a estar disponibles.	🔓 Gli altri giorni sono di nuovo disponibili.
+E	✕ Erreur lors de la réouverture.	✕ Error while reopening.	✕ Error al reabrir.	✕ Errore durante la riapertura.
+E	Sur la page de l'employé, « Valider une partie » valide seulement les compagnies et les journées choisies : les autres restent disponibles pour être pointées et validées plus tard. « Valider la semaine » verrouille les sept jours ; « Rouvrir les autres journées » rend alors disponibles celles qui ne sont pas pointées.	On the employee's page, “Validate part” validates only the chosen companies and days: the others stay available to be logged and validated later. “Validate the week” locks all seven days; “Reopen the other days” then makes the days that are not logged available again.	En la página del empleado, «Validar una parte» valida solo las empresas y los días elegidos: los demás siguen disponibles para registrarse y validarse más tarde. «Validar la semana» bloquea los siete días; «Reabrir los demás días» vuelve a dejar disponibles los que no están registrados.	Nella pagina del dipendente, «Convalida una parte» convalida solo le aziende e i giorni scelti: gli altri restano disponibili per essere registrati e convalidati più tardi. «Convalida la settimana» blocca i sette giorni; «Riapri gli altri giorni» rende di nuovo disponibili quelli non registrati.
+E	Payée en partie	Partly paid	Pagado en parte	Pagato in parte
+E	Journée payée : annulez le versement pour la modifier	Day paid: cancel the payment to change it	Día pagado: anule el pago para modificarlo	Giorno pagato: annulla il versamento per modificarlo
+E	Journée payée : annulez d'abord le versement pour la modifier	Day paid: cancel the payment first to change it	Día pagado: anule primero el pago para modificarlo	Giorno pagato: annulla prima il versamento per modificarlo
+E	🔒 Une journée payée ne peut plus être modifiée. Pour la changer, annulez d'abord son versement.	🔒 A paid day can no longer be edited. To change it, cancel its payment first.	🔒 Un día pagado ya no se puede modificar. Para cambiarlo, anule primero su pago.	🔒 Un giorno pagato non è più modificabile. Per cambiarlo, annulla prima il suo versamento.
+E	Rouvre les journées non facturées et non payées ; les journées déjà facturées ou payées restent validées	Reopens the days that are neither invoiced nor paid; days already invoiced or paid stay approved	Reabre los días no facturados ni pagados; los días ya facturados o pagados siguen validados	Riapre i giorni non fatturati e non pagati; i giorni già fatturati o pagati restano convalidati

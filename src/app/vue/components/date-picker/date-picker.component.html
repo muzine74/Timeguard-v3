@@ -25,7 +25,7 @@
     </select>
 
     <input class="dp-num dp-year" type="number" aria-label="Année"
-           [value]="d.getFullYear()" min="2020" [max]="maxYear"
+           [value]="d.getFullYear()" min="2020" [max]="allowFuture ? null : maxYear"
            (change)="setYear(+$any($event.target).value)" />
   </div>
 
