@@ -616,3 +616,39 @@ E	Journée payée : annulez le versement pour la modifier	Day paid: cancel the p
 E	Journée payée : annulez d'abord le versement pour la modifier	Day paid: cancel the payment first to change it	Día pagado: anule primero el pago para modificarlo	Giorno pagato: annulla prima il versamento per modificarlo
 E	🔒 Une journée payée ne peut plus être modifiée. Pour la changer, annulez d'abord son versement.	🔒 A paid day can no longer be edited. To change it, cancel its payment first.	🔒 Un día pagado ya no se puede modificar. Para cambiarlo, anule primero su pago.	🔒 Un giorno pagato non è più modificabile. Per cambiarlo, annulla prima il suo versamento.
 E	Rouvre les journées non facturées et non payées ; les journées déjà facturées ou payées restent validées	Reopens the days that are neither invoiced nor paid; days already invoiced or paid stay approved	Reabre los días no facturados ni pagados; los días ya facturados o pagados siguen validados	Riapre i giorni non fatturati e non pagati; i giorni già fatturati o pagati restano convalidati
+E	📎 Documents	📎 Documents	📎 Documentos	📎 Documenti
+E	📄 Feuillet T4A	📄 T4A slip	📄 Formulario T4A	📄 Modulo T4A
+E	T4A	T4A	T4A	T4A
+E	Réduire	Collapse	Reducir	Riduci
+E	Le feuillet enregistré est ajouté à ces documents	The saved slip is added to these documents	El formulario guardado se añade a estos documentos	Il modulo salvato viene aggiunto a questi documenti
+E	Ajouter ou supprimer des documents dans la fiche de l'employé	Add or remove documents in the employee's profile	Añadir o eliminar documentos en la ficha del empleado	Aggiungi o rimuovi documenti nella scheda del dipendente
+E	Télécharger	Download	Descargar	Scarica
+E	Impossible de charger les documents	Unable to load the documents	No se pueden cargar los documentos	Impossibile caricare i documenti
+E	Impossible d'ouvrir le document	Unable to open the document	No se puede abrir el documento	Impossibile aprire il documento
+E	Impossible de télécharger le document	Unable to download the document	No se puede descargar el documento	Impossibile scaricare il documento
+E	✓ PDF généré. Une copie est ajoutée aux Documents de l'employé.	✓ PDF generated. A copy is added to the employee's Documents.	✓ PDF generado. Se añade una copia a los Documentos del empleado.	✓ PDF generato. Una copia viene aggiunta ai Documenti del dipendente.
+E	✓ Feuillet enregistré dans les Documents de l'employé.	✓ Slip saved in the employee's Documents.	✓ Formulario guardado en los Documentos del empleado.	✓ Modulo salvato nei Documenti del dipendente.
+E	✓ Feuillet enregistré dans les Documents de l'employé et envoyé par courriel.	✓ Slip saved in the employee's Documents and sent by email.	✓ Formulario guardado en los Documentos del empleado y enviado por correo.	✓ Modulo salvato nei Documenti del dipendente e inviato via e-mail.
+E	Voir dans Pointage employé →	View in Employee timesheets →	Ver en Fichaje de empleados →	Vedi in Timbrature dipendenti →
+P	Voir les {0} documents	View the {0} documents	Ver los {0} documentos	Vedi i {0} documenti
+P	✓ Feuillet enregistré dans les Documents de l'employé. ⚠ Courriel non envoyé : {0}	✓ Slip saved in the employee's Documents. ⚠ Email not sent: {0}	✓ Formulario guardado en los Documentos del empleado. ⚠ Correo no enviado: {0}	✓ Modulo salvato nei Documenti del dipendente. ⚠ E-mail non inviata: {0}
+E	Session employé	Employee session	Sesión del empleado	Sessione dipendente
+E	Mes documents	My documents	Mis documentos	I miei documenti
+E	Documents remis par l'entreprise : vos feuillets T4A	Documents provided by the company: your T4A slips	Documentos entregados por la empresa: sus formularios T4A	Documenti forniti dall'azienda: i tuoi moduli T4A
+E	Ce compte n'est lié à aucun employé.	This account is not linked to any employee.	Esta cuenta no está vinculada a ningún empleado.	Questo account non è collegato ad alcun dipendente.
+E	Aucun document pour le moment.	No documents yet.	Ningún documento por ahora.	Nessun documento per il momento.
+E	Vos feuillets T4A apparaîtront ici dès qu'ils seront enregistrés.	Your T4A slips will appear here as soon as they are saved.	Sus formularios T4A aparecerán aquí en cuanto se guarden.	I tuoi moduli T4A appariranno qui non appena saranno salvati.
+P	Feuillet T4A {0}	T4A slip {0}	Formulario T4A {0}	Modulo T4A {0}
+E	Toutes (moi et mon équipe)	All (me and my team)	Todas (yo y mi equipo)	Tutte (io e il mio team)
+E	Les miennes	Mine	Las mías	Le mie
+E	Afficher les notifications de	Show notifications for	Mostrar las notificaciones de	Mostra le notifiche di
+E	Notification d'un employé dont vous êtes responsable	Notification of an employee you are responsible for	Notificación de un empleado del que es responsable	Notifica di un dipendente di cui sei responsabile
+P	Pour : {0}	For: {0}	Para: {0}	Per: {0}
+E	Visible par l'employé	Visible to the employee	Visible para el empleado	Visibile al dipendente
+E	Si coché, l'employé voit ce document dans Mon travail → Session employé → Documents	If checked, the employee sees this document in My work → Employee session → Documents	Si está marcado, el empleado ve este documento en Mi trabajo → Sesión del empleado → Documentos	Se selezionato, il dipendente vede questo documento in Il mio lavoro → Sessione dipendente → Documenti
+E	Fichiers attachés à l'employé — cochez « Visible par l'employé » pour les lui montrer dans sa session	Files attached to the employee — check "Visible to the employee" to show them in their session	Archivos adjuntos al empleado — marque «Visible para el empleado» para mostrárselos en su sesión	File allegati al dipendente — seleziona «Visibile al dipendente» per mostrarli nella sua sessione
+E	Visible dans la session de l'employé	Visible in the employee's session	Visible en la sesión del empleado	Visibile nella sessione del dipendente
+E	👁 Employé	👁 Employee	👁 Empleado	👁 Dipendente
+E	Ajouter, supprimer ou rendre visibles par l'employé des documents dans sa fiche	Add, remove or make documents visible to the employee in their profile	Añadir, eliminar o hacer visibles para el empleado documentos en su ficha	Aggiungi, rimuovi o rendi visibili al dipendente i documenti nella sua scheda
+E	Documents que l'entreprise a mis à votre disposition (feuillets T4A…)	Documents the company has made available to you (T4A slips…)	Documentos que la empresa ha puesto a su disposición (formularios T4A…)	Documenti che l'azienda ha messo a tua disposizione (moduli T4A…)
+E	Vos feuillets T4A et les documents mis à votre disposition apparaîtront ici.	Your T4A slips and the documents made available to you will appear here.	Sus formularios T4A y los documentos puestos a su disposición aparecerán aquí.	I tuoi moduli T4A e i documenti messi a tua disposizione appariranno qui.

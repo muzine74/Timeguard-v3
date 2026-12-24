@@ -3,6 +3,9 @@ import { HttpClient } from '@angular/common/http';
 
 export interface T4ASaveResponse {
   savedPath: string;
+  /** Copie ajoutée aux Documents de l'employé. */
+  fileId: string;
+  fileName: string;
   emailSent: boolean;
   emailError: string | null;
 }
@@ -42,8 +45,11 @@ export class T4AService {
     });
   }
 
-  generate(data: T4AData) {
-    return this.http.post('/api/t4a/generate', data, { responseType: 'blob' as const });
+  /** keepCopy : garde aussi une copie dans les Documents de l'employé (aperçu : non). */
+  generate(data: T4AData, keepCopy = false) {
+    return this.http.post('/api/t4a/generate', data, {
+      responseType: 'blob' as const, params: { keepCopy: keepCopy.toString() },
+    });
   }
 
   save(data: T4AData, send: boolean) {

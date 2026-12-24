@@ -85,10 +85,21 @@ export class NotesComponent implements OnInit {
   }
 
   /** Options du filtre « Type de lien » (inclut « Sans lien »). */
-  readonly linkTypeOptions: MultiSelectOption[] = [
-    { id: 'none', label: 'Sans lien' },
-    ...(Object.entries(NOTE_LINK_LABELS) as [NoteLinkType, string][]).map(([id, label]) => ({ id, label })),
-  ];
+  /** Session employé : sans le type « factures ». */
+  get linkTypeOptions(): MultiSelectOption[] {
+    const types = this.optSvc.linkTypes();
+    if (this._linkTypeKey !== types.join()) {
+      this._linkTypeKey = types.join();
+      this._linkTypeOptions = [
+        { id: 'none', label: 'Sans lien' },
+        ...(Object.entries(NOTE_LINK_LABELS) as [NoteLinkType, string][])
+          .filter(([id]) => types.includes(id)).map(([id, label]) => ({ id, label })),
+      ];
+    }
+    return this._linkTypeOptions;
+  }
+  private _linkTypeKey = '';
+  private _linkTypeOptions: MultiSelectOption[] = [];
 
   get hasFilters(): boolean {
     const f = this.filters;
@@ -195,7 +206,7 @@ export class NotesComponent implements OnInit {
     // Listes des filtres Employé / Compagnie (partagées avec l'éditeur de liens).
     this.optSvc.ensure('employee', true);
     this.optSvc.ensure('company',  true);
-    this.optSvc.ensure('bill',     true);
+    if (!this.optSvc.employeeSession()) this.optSvc.ensure('bill', true);
   }
 
   load(): void {

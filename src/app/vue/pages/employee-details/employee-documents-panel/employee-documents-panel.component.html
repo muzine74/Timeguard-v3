@@ -1,0 +1,32 @@
+<section class="docs-section" aria-labelledby="ed-title">
+  <div class="docs-hdr">
+    <span class="docs-title" id="ed-title">📎 Documents</span>
+    <span class="docs-count" *ngIf="files().length">{{ files().length }}</span>
+    <span class="docs-spacer"></span>
+    <a *ngIf="canEdit && employeeId" class="btn btn-outline btn-sm"
+       [routerLink]="['/employees/t4a']" [queryParams]="{ employee: employeeId }"
+       title="Le feuillet enregistré est ajouté à ces documents">📄 Feuillet T4A</a>
+    <a *ngIf="canEdit && employeeId" class="btn btn-outline btn-sm"
+       [routerLink]="['/employees', employeeId, 'edit']"
+       title="Ajouter, supprimer ou rendre visibles par l'employé des documents dans sa fiche">+ Ajouter</a>
+  </div>
+  <div class="docs-list">
+    <div role="alert" class="docs-error" *ngIf="error()">⚠ {{ error() }}</div>
+    <div *ngIf="loading()" class="docs-empty" role="status">Chargement…</div>
+    <div *ngIf="!loading() && !error() && files().length === 0" class="docs-empty">Aucun document</div>
+    <div class="docs-item" *ngFor="let f of visibleFiles">
+      <button type="button" class="docs-name" (click)="open(f)" title="Ouvrir {{ f.originalName }}">
+        <span aria-hidden="true">📄</span> {{ f.originalName }}
+      </button>
+      <span class="docs-tag" *ngIf="isT4a(f)">T4A</span>
+      <span class="docs-tag docs-seen" *ngIf="f.visibleToEmployee" title="Visible dans la session de l'employé">👁 Employé</span>
+      <span class="docs-date">{{ f.uploadedAt | date:'dd/MM/yyyy' }}</span>
+      <button type="button" class="docs-dl" (click)="download(f)"
+              title="Télécharger {{ f.originalName }}" aria-label="Télécharger">⬇</button>
+    </div>
+    <button type="button" class="docs-more" *ngIf="files().length > previewSize"
+            (click)="showAll.set(!showAll())">
+      {{ showAll() ? 'Réduire' : 'Voir les ' + files().length + ' documents' }}
+    </button>
+  </div>
+</section>

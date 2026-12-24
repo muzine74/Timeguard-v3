@@ -28,11 +28,18 @@ const KIND_ICONS: Record<NotificationKind, string> = {
           <b>Notifications</b>
           <button type="button" class="nb-link" *ngIf="svc.unread()" (click)="svc.markAllRead()">Tout marquer comme lu</button>
         </div>
+        <div class="nb-filter" *ngIf="svc.people().length > 1">
+          <label class="sr-only" for="nb-filter">Afficher les notifications de</label>
+          <select id="nb-filter" class="nb-select" [value]="svc.filter()" (change)="svc.setFilter($any($event.target).value)">
+            <option value="">Toutes (moi et mon équipe)</option>
+            <option *ngFor="let p of svc.people()" [value]="p.id">{{ p.me ? 'Les miennes' : p.label }}</option>
+          </select>
+        </div>
         <div class="nb-empty" *ngIf="!svc.items().length && !svc.loading()">Aucune notification.</div>
         <div class="nb-empty" *ngIf="!svc.items().length && svc.loading()">Chargement…</div>
         <ul class="nb-list" *ngIf="svc.items().length">
           <li *ngFor="let n of svc.items(); trackBy: track">
-            <button type="button" class="nb-item" [class.unread]="!n.read" (click)="openItem(n)">
+            <button type="button" class="nb-item" *ngIf="n.mine; else teamItem" [class.unread]="!n.read" (click)="openItem(n)">
               <span class="nb-ico" [attr.data-kind]="n.kind" aria-hidden="true"><app-icon [name]="icon(n)"></app-icon></span>
               <span class="nb-txt">
                 <span class="nb-title">{{ n.title }}</span>
@@ -41,6 +48,18 @@ const KIND_ICONS: Record<NotificationKind, string> = {
               </span>
               <span class="nb-dot" *ngIf="!n.read" aria-label="Non lue"></span>
             </button>
+            <!-- Notification d'un employé de mon équipe : lecture seule (son état « lu » lui appartient) -->
+            <ng-template #teamItem>
+              <div class="nb-item nb-team" title="Notification d'un employé dont vous êtes responsable">
+                <span class="nb-ico" [attr.data-kind]="n.kind" aria-hidden="true"><app-icon [name]="icon(n)"></app-icon></span>
+                <span class="nb-txt">
+                  <span class="nb-for">Pour : {{ n.employeeName }}</span>
+                  <span class="nb-title">{{ n.title }}</span>
+                  <span class="nb-body" *ngIf="n.body">{{ n.body }}</span>
+                  <span class="nb-date">{{ when(n) }}</span>
+                </span>
+              </div>
+            </ng-template>
           </li>
         </ul>
         <button type="button" class="nb-foot" (click)="go('/calendrier')">Ouvrir le calendrier</button>
@@ -82,6 +101,14 @@ const KIND_ICONS: Record<NotificationKind, string> = {
     .nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: .9rem; }
     .nb-link { background: none; border: none; color: var(--accent); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; padding: 0; }
     .nb-link:hover { text-decoration: underline; }
+    .nb-filter { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+    .nb-select {
+      width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface2, var(--surface)); color: var(--text); font: inherit; font-size: .8rem;
+    }
+    .nb-team { cursor: default; }
+    .nb-team:hover { background: transparent; }
+    .nb-for { font-size: .7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .3px; }
     .nb-empty { padding: 20px 14px; font-size: .85rem; color: var(--muted); text-align: center; }
     .nb-list { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; }
     .nb-item {
@@ -150,7 +177,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     e.stopPropagation();
     const next = !this.open();
     this.open.set(next);
-    if (next) this.svc.load();
+    if (next) { this.svc.load(); this.svc.loadPeople(); }
   }
 
   openItem(n: AppNotification): void {

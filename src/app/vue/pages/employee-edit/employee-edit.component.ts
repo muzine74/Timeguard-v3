@@ -41,6 +41,8 @@ export class EmployeeEditComponent implements OnInit {
 
   // Fichiers
   files        = signal<EmployeeFile[]>([]);
+  /** Document dont la visibilité est en cours d'enregistrement. */
+  visibilitySaving = signal('');
   fileUploading = signal(false);
   fileError    = signal('');
 
@@ -321,6 +323,25 @@ export class EmployeeEditComponent implements OnInit {
     this.empSvc.deleteFile(this.employeeId(), fileId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this._loadFiles(this.employeeId()),
       error: err => this.fileError.set(httpErrorMessage(err)),
+    });
+  }
+
+  /** Visible ou non dans la session de l'employé (Mon travail → Documents). */
+  setVisibility(f: EmployeeFile, visible: boolean): void {
+    if (!this.employeeId()) return;
+    this.fileError.set('');
+    this.visibilitySaving.set(f.id);
+    this.empSvc.setFileVisibility(this.employeeId(), f.id, visible).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.files.update(list => list.map(x => x.id === f.id ? { ...x, visibleToEmployee: visible } : x));
+        this.visibilitySaving.set('');
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.fileError.set(httpErrorMessage(err));
+        this.visibilitySaving.set('');
+        this._loadFiles(this.employeeId());   // case remise à l'état enregistré
+      },
     });
   }
 

@@ -212,3 +212,11 @@
   .doc-actions { width: 100%; margin-left: 0; display: grid; grid-template-columns: 1fr 1fr; }
   .doc-actions .btn { justify-content: center; min-height: 44px; }   // cible tactile confortable
 }
+// Documents : case « Visible par l'employé »
+.doc-visible {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer;
+  font-size: .75rem; color: var(--muted); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border);
+  input { margin: 0; accent-color: var(--accent); }
+  &.on { color: var(--accent); border-color: rgba(var(--accent-rgb), .45); background: rgba(var(--accent-rgb), .08); }
+}
+@media (max-width: 600px) { .doc-visible { font-size: .7rem; padding: 2px 6px; } }

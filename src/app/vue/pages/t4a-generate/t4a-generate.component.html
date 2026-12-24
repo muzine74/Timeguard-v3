@@ -125,7 +125,9 @@
       </div>
     </div>
 
-    <div class="success-banner" *ngIf="saveMessage()">{{ saveMessage() }}</div>
+    <div class="success-banner" *ngIf="saveMessage()">{{ saveMessage() }}
+      <a *ngIf="savedFor()" [routerLink]="['/employees', savedFor()]">Voir dans Pointage employé →</a>
+    </div>
 
     <div class="actions">
       <button class="btn" [disabled]="previewing() || downloading()" (click)="previewPdf()">

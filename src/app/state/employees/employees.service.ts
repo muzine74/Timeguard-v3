@@ -202,11 +202,25 @@ export class EmployeesService {
     return this.http.delete<void>(`/api/employee/${employeeId}/files/${fileId}`);
   }
 
+  /** Document visible ou non dans la session de l'employé. */
+  setFileVisibility(employeeId: string, fileId: string, visible: boolean) {
+    return this.http.patch<void>(`/api/employee/${employeeId}/files/${fileId}/visibility`, { visible });
+  }
+
   downloadFile(employeeId: string, fileId: string) {
     return this.http.get(
       `/api/employee/${employeeId}/files/${fileId}/download`,
       { responseType: 'blob', observe: 'response' }
     );
+  }
+
+  /** Mon travail → Documents : documents partagés avec l'employé connecté (feuillets T4A). */
+  getMyDocuments() {
+    return this.http.get<EmployeeFile[]>('/api/employee/me/documents');
+  }
+
+  downloadMyDocument(fileId: string) {
+    return this.http.get(`/api/employee/me/documents/${fileId}/download`, { responseType: 'blob' });
   }
 
   // ── WorkDates ─────────────────────────────────────────

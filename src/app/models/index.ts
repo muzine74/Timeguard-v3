@@ -40,6 +40,8 @@ export interface EmployeeFile {
   id:           string;
   originalName: string;
   uploadedAt:   string;
+  /** Visible dans la session de l'employé (Mon travail → Documents). */
+  visibleToEmployee?: boolean;
 }
 
 // ── Domaine Employés ──────────────────────────────────────

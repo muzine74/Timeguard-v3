@@ -99,7 +99,7 @@ interface NavMenu    { id: string; label: string; sections: NavSection[]; }
                 <app-icon name="swap"></app-icon> {{ switching() === a.credentialId ? 'Ouverture…' : a.tenantSlug }}
                 <small *ngIf="a.tenantName && a.tenantName !== a.tenantSlug">{{ a.tenantName }}</small>
               </button>
-              <a class="tenant-manage" routerLink="/mes-entreprises" (click)="closeDrop()">Gérer mes entreprises…</a>
+              <a class="tenant-manage" *ngIf="canManageCompanies()" routerLink="/mes-entreprises" (click)="closeDrop()">Gérer mes entreprises…</a>
             </ng-container>
 
             <div class="dropdown-section">Design de couleurs</div>
@@ -146,7 +146,7 @@ interface NavMenu    { id: string; label: string; sections: NavSection[]; }
                 [disabled]="!a.available || switching() !== null" (click)="switchTo(a)">
           <app-icon name="swap"></app-icon> {{ switching() === a.credentialId ? 'Ouverture…' : 'Basculer vers ' + a.tenantSlug }}
         </button>
-        <a class="mobile-link mobile-sub" routerLink="/mes-entreprises" routerLinkActive="active" (click)="closeMenu()"><app-icon name="settings"></app-icon> Gérer mes entreprises…</a>
+        <a class="mobile-link mobile-sub" *ngIf="canManageCompanies()" routerLink="/mes-entreprises" routerLinkActive="active" (click)="closeMenu()"><app-icon name="settings"></app-icon> Gérer mes entreprises…</a>
       </ng-container>
       <div class="mobile-section-label">Design de couleurs</div>
       <div class="mobile-themes" role="radiogroup" aria-label="Design de couleurs">
@@ -186,6 +186,9 @@ export class NavbarComponent {
       { label: 'Équipe',           icon: 'users', link: '/team',     show: () => this.team.hasTeam() || this.has('employees.view') },
       { label: 'Calendrier',       icon: 'calendar', link: '/calendrier', show: () => !!this.auth.employeeId() },
       { label: 'Notes',            icon: 'note', link: '/notes',    show: () => true },
+    ] },
+    { title: 'Session employé', items: [
+      { label: 'Documents',        icon: 'file', link: '/mes-documents', show: () => !!this.auth.employeeId() },
     ] }] },
     { id: 'manage', label: 'Gestion', sections: [
       { title: 'Personnel', items: [
@@ -276,8 +279,10 @@ export class NavbarComponent {
     if (!a.available || this.switching() !== null) return;
     this.switching.set(a.credentialId);
     // Réussite : la page est rechargée sur l'accueil de l'autre entreprise
-    this.accounts.switchTo(a.credentialId).subscribe({ error: () => { this.switching.set(null); this.router.navigate(['/mes-entreprises']); } });
+    this.accounts.switchTo(a.credentialId).subscribe({ error: () => { this.switching.set(null); if (this.canManageCompanies()) this.router.navigate(['/mes-entreprises']); } });
   }
+  /** « Gérer mes entreprises… » : pas en session employé (compte sans employees.edit). La bascule reste possible. */
+  canManageCompanies(): boolean { return this.has('employees.edit'); }
   trackMenu(_: number, m: NavMenu): string { return m.id; }
 
   constructor(public auth: AuthService, public config: ConfigService, public team: TeamService, public theme: ThemeService, private router: Router) {

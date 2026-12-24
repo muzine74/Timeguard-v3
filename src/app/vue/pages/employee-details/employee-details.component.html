@@ -92,6 +92,11 @@
         [employeeId]="selectedId()"
         (openWeek)="goToWeek($event)"></app-week-history-panel>
 
+    <!-- ── Documents (feuillets T4A enregistrés compris) ── -->
+    <app-employee-documents-panel
+        [employeeId]="selectedId()"
+        [canEdit]="auth.hasPerm('employees.edit')"></app-employee-documents-panel>
+
   </div>
 
   <ng-template #noSelection>

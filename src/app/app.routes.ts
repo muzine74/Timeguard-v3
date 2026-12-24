@@ -267,14 +267,21 @@ export const routes: Routes = [
     loadComponent: () => import('./vue/pages/calendar/calendar.component').then(m => m.CalendarComponent)
   },
   {
+    // Mon travail → Session employé → Documents : feuillets T4A de l'employé connecté
+    path: 'mes-documents',
+    canActivate: [authGuard],
+    loadComponent: () => import('./vue/pages/my-documents/my-documents.component').then(m => m.MyDocumentsComponent)
+  },
+  {
     path: 'team',
     canActivate: [authGuard],
     loadComponent: () => import('./vue/pages/team/team.component').then(m => m.TeamComponent)
   },
-  // Mes entreprises : comptes reliés dans plusieurs entreprises et bascule (chacun gère ses propres comptes)
+  // Mes entreprises : comptes reliés dans plusieurs entreprises et bascule (chacun gère ses propres comptes).
+  // Pas en session employé (sans employees.edit) : lien masqué dans le menu et page fermée.
   {
     path: 'mes-entreprises',
-    canActivate: [authGuard],
+    canActivate: [permGuard(PERM.employeesEdit)],
     loadComponent: () => import('./vue/pages/my-companies/my-companies.component').then(m => m.MyCompaniesComponent)
   },
   {

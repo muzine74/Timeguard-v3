@@ -2,6 +2,7 @@ import { Component, OnInit, signal, ChangeDetectionStrategy, ChangeDetectorRef, 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EmployeesService } from '../../../state/employees/employees.service';
 import { T4AService, T4AData } from '../../../state/t4a/t4a.service';
 
@@ -17,7 +18,7 @@ import { httpErrorMessage } from '../../shared/http-error';
 @Component({
     selector: 'app-t4a-generate',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, RouterLink],
     templateUrl: './t4a-generate.component.html',
     styleUrls: ['./t4a-generate.component.scss']
 })
@@ -41,6 +42,9 @@ export class T4aGenerateComponent implements OnInit {
   data: T4AData = this._emptyData();
 
   private destroyRef = inject(DestroyRef);
+  private route      = inject(ActivatedRoute);
+  /** Employé dont la copie vient d'être ajoutée aux Documents (lien vers Pointage employé). */
+  savedFor = signal('');
 
   constructor(
     public  employeesSvc: EmployeesService,
@@ -50,6 +54,16 @@ export class T4aGenerateComponent implements OnInit {
 
   ngOnInit(): void {
     this.employeesSvc.loadList(true);
+    // Depuis Pointage employé → Documents → « Feuillet T4A » : employé choisi d'office,
+    // année précédente par défaut (le feuillet se prépare après la fin de l'année).
+    const q = this.route.snapshot.queryParamMap;
+    const emp = q.get('employee');
+    if (emp) {
+      this.employeeId = emp;
+      const y = Number(q.get('year'));
+      this.year = Number.isInteger(y) && y > 2000 ? y : new Date().getFullYear() - 1;
+      this.suggest();
+    }
   }
 
   suggest(): void {
@@ -80,11 +94,14 @@ export class T4aGenerateComponent implements OnInit {
 
   generate(): void {
     this.error.set('');
+    this.saveMessage.set('');
     this.downloading.set(true);
-    this.t4aSvc.generate(this.data).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.t4aSvc.generate(this.data, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: blob => {
         this.downloading.set(false);
         downloadBlob(blob, `T4A_${this.data.year}_${this.data.firstName}_${this.data.lastName}.pdf`);
+        this.saveMessage.set("✓ PDF généré. Une copie est ajoutée aux Documents de l'employé.");
+        this.savedFor.set(this.data.employeeId);
         this.cdr.markForCheck();
       },
       error: err => {
@@ -165,12 +182,13 @@ export class T4aGenerateComponent implements OnInit {
       next: res => {
         savingSignal.set(false);
         this.closePreview();
+        this.savedFor.set(this.data.employeeId);
         if (send) {
           this.saveMessage.set(res.emailSent
-            ? `✓ Feuillet enregistré et envoyé par courriel.`
-            : `✓ Feuillet enregistré. ⚠ Courriel non envoyé : ${res.emailError}`);
+            ? `✓ Feuillet enregistré dans les Documents de l'employé et envoyé par courriel.`
+            : `✓ Feuillet enregistré dans les Documents de l'employé. ⚠ Courriel non envoyé : ${res.emailError}`);
         } else {
-          this.saveMessage.set('✓ Feuillet enregistré.');
+          this.saveMessage.set("✓ Feuillet enregistré dans les Documents de l'employé.");
         }
         this.cdr.markForCheck();
       },

@@ -250,7 +250,7 @@
           <span class="card-icon">📎</span>
           <div>
             <div class="card-title">Documents</div>
-            <div class="card-sub">Fichiers attachés à l'employé</div>
+            <div class="card-sub">Fichiers attachés à l'employé — cochez « Visible par l'employé » pour les lui montrer dans sa session</div>
           </div>
           <div class="doc-actions">
             <!-- Mobile : ouvre directement l'appareil photo, la photo est jointe dès qu'elle est prise -->
@@ -282,6 +282,12 @@
                title="Ouvrir {{ f.originalName }}">
               📄 {{ f.originalName }}
             </span>
+            <label class="doc-visible" [class.on]="f.visibleToEmployee"
+                   title="Si coché, l'employé voit ce document dans Mon travail → Session employé → Documents">
+              <input type="checkbox" [checked]="!!f.visibleToEmployee" [disabled]="visibilitySaving() === f.id"
+                     (change)="setVisibility(f, $any($event.target).checked)" />
+              Visible par l'employé
+            </label>
             <span style="font-size:.75rem;color:var(--muted);white-space:nowrap">
               {{ f.uploadedAt | date:'dd/MM/yyyy' }}
             </span>

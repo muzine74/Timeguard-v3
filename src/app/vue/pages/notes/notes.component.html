@@ -55,7 +55,7 @@
                         title="Employés cochés (ou l'une de leurs compagnies)"></app-multi-select>
       <app-multi-select [options]="optSvc.options('company')" [(selected)]="filters.companyIds"
                         placeholder="Toutes les compagnies" plural="compagnies"></app-multi-select>
-      <app-multi-select [options]="optSvc.options('bill')" [(selected)]="filters.billIds"
+      <app-multi-select *ngIf="!optSvc.employeeSession()" [options]="optSvc.options('bill')" [(selected)]="filters.billIds"
                         placeholder="Toutes les factures" plural="factures"></app-multi-select>
       <app-multi-select [options]="linkTypeOptions" [(selected)]="filters.linkTypes"
                         placeholder="Tous les liens" plural="types"></app-multi-select>

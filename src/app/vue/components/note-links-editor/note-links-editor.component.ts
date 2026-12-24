@@ -15,7 +15,7 @@ import { MultiSelectComponent } from '../multi-select/multi-select.component';
     template: `
     <div class="nle" (click)="$event.stopPropagation()">
       <div class="nle-row">
-        <app-multi-select *ngFor="let t of types"
+        <app-multi-select *ngFor="let t of shownTypes"
                           [options]="optSvc.options(t.type)"
                           [selected]="idsOf(t.type)"
                           (selectedChange)="setIds(t.type, $event)"
@@ -61,8 +61,11 @@ export class NoteLinksEditorComponent implements OnInit {
 
   constructor(public optSvc: NoteLinkOptionsService) {}
 
+  /** Session employé : pas de champ « Lier à des factures… » (les liens existants restent affichés). */
+  get shownTypes() { return this.types.filter(t => this.optSvc.linkTypes().includes(t.type)); }
+
   ngOnInit(): void {
-    this.types.forEach(t => this.optSvc.ensure(t.type, true));
+    this.shownTypes.forEach(t => this.optSvc.ensure(t.type, true));
   }
 
   idsOf(type: NoteLinkType): string[] {

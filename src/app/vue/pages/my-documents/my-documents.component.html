@@ -1,0 +1,36 @@
+<div class="page-wrap">
+  <header class="page-hdr">
+    <h1 class="page-title">Mes documents</h1>
+    <p class="page-sub">Documents que l'entreprise a mis à votre disposition (feuillets T4A…)</p>
+  </header>
+
+  <div class="error-banner" role="alert" *ngIf="error()">⚠ {{ error() }}</div>
+
+  <div class="loading-wrap" role="status" *ngIf="loading()">
+    <span class="loading-spinner" aria-hidden="true"></span> Chargement…
+  </div>
+
+  <div class="empty-state" *ngIf="!loading() && !auth.employeeId()">
+    <span class="empty-icon" aria-hidden="true">👤</span>
+    <p class="empty-txt">Ce compte n'est lié à aucun employé.</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading() && auth.employeeId() && !error() && files().length === 0">
+    <span class="empty-icon" aria-hidden="true">📄</span>
+    <p class="empty-txt">Aucun document pour le moment.</p>
+    <p class="empty-msg">Vos feuillets T4A et les documents mis à votre disposition apparaîtront ici.</p>
+  </div>
+
+  <ul class="docs" *ngIf="!loading() && files().length > 0">
+    <li class="doc" *ngFor="let f of files()">
+      <span class="doc-icon" aria-hidden="true">📄</span>
+      <div class="doc-main">
+        <button type="button" class="doc-name" (click)="open(f)" title="Ouvrir {{ f.originalName }}">
+          {{ yearOf(f) ? 'Feuillet T4A ' + yearOf(f) : f.originalName }}
+        </button>
+        <span class="doc-sub">{{ f.originalName }} · {{ f.uploadedAt | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" (click)="download(f)">⬇ Télécharger</button>
+    </li>
+  </ul>
+</div>

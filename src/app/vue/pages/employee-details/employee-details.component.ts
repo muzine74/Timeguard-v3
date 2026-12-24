@@ -21,6 +21,7 @@ import { EmployeeListPanelComponent }   from './employee-list-panel/employee-lis
 import { EmployeeProfileCardComponent } from './employee-profile-card/employee-profile-card.component';
 import { WeekValidationComponent } from '../week-validation/week-validation.component';
 import { WeekHistoryPanelComponent, WeekHistoryItem } from './week-history-panel/week-history-panel.component';
+import { EmployeeDocumentsPanelComponent } from './employee-documents-panel/employee-documents-panel.component';
 
 /**
  * Page Employés (conteneur) : chargement des données, employé sélectionné, semaine affichée
@@ -35,6 +36,7 @@ import { WeekHistoryPanelComponent, WeekHistoryItem } from './week-history-panel
         SectionHeaderComponent, StatsBarComponent, DatePickerComponent,
         PointageTableComponent, LoadingSpinnerComponent, NoteInlineComponent,
         EmployeeListPanelComponent, EmployeeProfileCardComponent, WeekHistoryPanelComponent, WeekValidationComponent,
+        EmployeeDocumentsPanelComponent,
     ],
     templateUrl: './employee-details.component.html',
     styleUrls: ['./employee-details.component.scss']

@@ -14,7 +14,14 @@ export interface AppNotification {
   eventId:   string | null;
   createdAt: string;
   read:      boolean;
+  /** Destinataire : soi, ou un employé dont on est responsable (lecture seule). */
+  employeeId:   string;
+  employeeName: string;
+  mine:         boolean;
 }
+
+/** Filtre de la cloche : soi puis les employés dont on est responsable. */
+export interface NotificationPerson { id: string; label: string; me: boolean; }
 
 /** Délai entre deux vérifications du nombre de notifications non lues. */
 const POLL_MS = 60_000;
@@ -32,6 +39,10 @@ export class NotificationsService implements OnDestroy {
   readonly items   = signal<AppNotification[]>([]);
   readonly loading = signal(false);
   readonly fresh   = signal<AppNotification[]>([]);
+  /** Soi + équipe ; le filtre n'est proposé que s'il y a au moins un autre employé. */
+  readonly people  = signal<NotificationPerson[]>([]);
+  /** '' = toutes (les miennes + mon équipe), sinon un destinataire. */
+  readonly filter  = signal('');
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private seen = new Set<string>();
@@ -56,7 +67,7 @@ export class NotificationsService implements OnDestroy {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     document.removeEventListener('visibilitychange', this.onVisible);
-    this.unread.set(0); this.items.set([]); this.fresh.set([]);
+    this.unread.set(0); this.items.set([]); this.fresh.set([]); this.people.set([]); this.filter.set('');
     this.seen.clear(); this.primed = false;
   }
 
@@ -78,13 +89,16 @@ export class NotificationsService implements OnDestroy {
   /** background = rechargement automatique (pas une action de l'utilisateur). */
   load(background = false): void {
     this.loading.set(true);
+    const params: Record<string, string | number> = { take: 30 };
+    if (this.filter()) params['employeeId'] = this.filter();
     this.http.get<{ items: AppNotification[]; unread: number }>('/api/notifications',
-      { params: { take: 30 }, headers: background ? BACKGROUND : undefined }).subscribe({
+      { params, headers: background ? BACKGROUND : undefined }).subscribe({
       next: r => {
         this.items.set(r.items);
         this.unread.set(r.unread);
-        // Première lecture : rien n'est « nouveau ». Ensuite, les non lues jamais vues sont signalées.
-        const fresh = this.primed ? r.items.filter(n => !n.read && !this.seen.has(n.id)) : [];
+        // Première lecture : rien n'est « nouveau ». Ensuite, MES non lues jamais vues sont signalées
+        // (celles de l'équipe s'affichent dans la liste, sans bandeau).
+        const fresh = this.primed ? r.items.filter(n => n.mine && !n.read && !this.seen.has(n.id)) : [];
         r.items.forEach(n => this.seen.add(n.id));
         this.primed = true;
         if (fresh.length) this.fresh.set(fresh);
@@ -94,15 +108,29 @@ export class NotificationsService implements OnDestroy {
     });
   }
 
+  /** Liste du filtre (à l'ouverture de la cloche). */
+  loadPeople(): void {
+    this.http.get<NotificationPerson[]>('/api/notifications/people').subscribe({
+      next: list => this.people.set(list),
+      error: () => this.people.set([]),
+    });
+  }
+
+  setFilter(employeeId: string): void {
+    this.filter.set(employeeId);
+    this.load();
+  }
+
+  /** Seules MES notifications se marquent comme lues (celles de l'équipe gardent leur état). */
   markRead(n: AppNotification): void {
-    if (n.read) return;
+    if (n.read || !n.mine) return;
     this.items.update(list => list.map(x => x.id === n.id ? { ...x, read: true } : x));
     this.unread.update(v => Math.max(0, v - 1));
     this.http.post(`/api/notifications/${n.id}/read`, {}).subscribe({ error: () => this.poll() });
   }
 
   markAllRead(): void {
-    this.items.update(list => list.map(x => ({ ...x, read: true })));
+    this.items.update(list => list.map(x => x.mine ? { ...x, read: true } : x));
     this.unread.set(0);
     this.http.post('/api/notifications/read-all', {}).subscribe({ error: () => this.poll() });
   }
