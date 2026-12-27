@@ -47,14 +47,14 @@
     <div>Choisissez un ou plusieurs employés pour afficher leurs semaines à payer.</div>
   </div>
 
-  <div class="empty-state" *ngIf="!loading() && selectedEmployees.length > 0 && loaded() && weeks().length === 0 && !error()">
+  <div class="empty-state" *ngIf="!loading() && selectedEmployees.length > 0 && loaded() && summary().weeks === 0 && !error()">
     <div class="empty-icon" aria-hidden="true">📭</div>
     <div>Aucune semaine validée sur cette période.</div>
     <div class="empty-sub">Seuls les pointages des semaines validées sont affichés.</div>
   </div>
 
   <!-- ── Résumé ──────────────────────────────────────────────────────────── -->
-  <div class="summary-bar" *ngIf="!loading() && weeks().length > 0">
+  <div class="summary-bar" *ngIf="!loading() && summary().weeks > 0">
     <div><span class="sum-lbl">Employés</span><span class="sum-val">{{ summary().employees }}</span></div>
     <div><span class="sum-lbl">Semaines validées</span><span class="sum-val">{{ summary().weeks }}</span></div>
     <div><span class="sum-lbl">Revenus sélectionnés</span><span class="sum-val">{{ fmt(summary().selected) }}</span></div>
@@ -63,7 +63,7 @@
   </div>
 
   <!-- ── Un bloc par employé ─────────────────────────────────────────────── -->
-  <div class="group-list" *ngIf="!loading() && weeks().length > 0">
+  <div class="group-list" *ngIf="!loading() && summary().weeks > 0">
     <section class="emp-group" *ngFor="let g of groups(); trackBy: trackByGroup" [attr.aria-label]="g.name">
 
       <h2 class="group-hdr">

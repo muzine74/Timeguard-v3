@@ -75,9 +75,18 @@ export class EmployeeWorkedDaysComponent {
   dateTo   = todayIso();
   /** Employés cochés dans le filtre. */
   selectedEmployees: string[] = [];
+  private _selected = signal<ReadonlySet<string>>(new Set());
 
-  /** Actifs d'abord, puis désactivés (un ancien employé peut encore avoir des semaines à payer). */
+  /** Employés à qui il reste quelque chose à transférer ; null = pas encore connu (ou API sans la route) → aucun masqué. */
+  private _pending = signal<ReadonlySet<string> | null>(null);
+
+  /** Actifs d'abord, puis désactivés : un désactivé n'apparaît que s'il lui reste quelque chose à transférer
+   *  (ou s'il est déjà coché). */
   employeeOptions = computed<MultiSelectOption[]>(() => [...this.employeesSvc.list()]
+    .filter(e => {
+      const pending = this._pending();
+      return e.isActive || !pending || pending.has(e.employeeId) || this._selected().has(e.employeeId);
+    })
     .sort((a, b) => Number(!!b.isActive) - Number(!!a.isActive) || a.employeeName.localeCompare(b.employeeName, 'fr'))
     .map(e => ({ id: e.employeeId, label: e.employeeName + (e.isActive ? '' : ' (désactivé)') })));
 
@@ -96,6 +105,7 @@ export class EmployeeWorkedDaysComponent {
 
   groups = computed<EmployeeGroup[]>(() => {
     const ws = this.weeks();
+    const inactive = new Set(this.employeesSvc.list().filter(e => !e.isActive).map(e => e.employeeId));
     return this._loadedEmployees().map(e => {
       const weeks = ws.filter(w => w.employeeId === e.id);
       return {
@@ -105,7 +115,9 @@ export class EmployeeWorkedDaysComponent {
         transferred:   round2(weeks.reduce((t, w) => t + this.transferredTotal(w), 0)),
         toTransfer:    round2(weeks.reduce((t, w) => t + this.pendingTotal(w) + this.remainingWithTaxes(w), 0)),
       };
-    });
+    })
+      // Employé désactivé sans rien à transférer sur la période affichée : non affiché
+      .filter(g => !inactive.has(g.employeeId) || g.toTransfer > 0);
   });
 
   /** Totaux de la page (toutes les semaines affichées). */
@@ -113,7 +125,7 @@ export class EmployeeWorkedDaysComponent {
     const gs = this.groups();
     return {
       employees:   gs.length,
-      weeks:       this.weeks().length,
+      weeks:       gs.reduce((t, g) => t + g.weeks.length, 0),
       selected:    round2(gs.reduce((t, g) => t + g.selectedTotal, 0)),
       transferred: round2(gs.reduce((t, g) => t + g.transferred, 0)),
       toTransfer:  round2(gs.reduce((t, g) => t + g.toTransfer, 0)),
@@ -128,6 +140,14 @@ export class EmployeeWorkedDaysComponent {
     private paymentsSvc:  EmployeePaymentsService,
   ) {
     this.employeesSvc.loadList(false);
+    this._loadPending();
+  }
+
+  /** Recharge la liste des employés qui ont encore quelque chose à transférer (échec → aucun employé masqué). */
+  private _loadPending(): void {
+    this.paymentsSvc.getPendingEmployees()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: ids => this._pending.set(new Set(ids)), error: () => this._pending.set(null) });
   }
 
   // ── Filtres ────────────────────────────────────────────────────────────────
@@ -139,6 +159,7 @@ export class EmployeeWorkedDaysComponent {
 
   setEmployees(ids: string[]): void {
     this.selectedEmployees = ids;
+    this._selected.set(new Set(ids));
     this.autoLoad();
   }
 
@@ -195,6 +216,7 @@ export class EmployeeWorkedDaysComponent {
             .map(w => openHistory.has(w.key) ? { ...w, historyOpen: true } : w));
           this.loading.set(false);
           this.loaded.set(true);
+          this._loadPending();    // un versement a pu être transféré depuis : un désactivé soldé disparaît du filtre
           this.weeks().filter(w => w.historyOpen).forEach(w => this._loadHistory(w));
         },
         error: err => {

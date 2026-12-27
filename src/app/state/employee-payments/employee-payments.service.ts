@@ -114,6 +114,11 @@ export class EmployeePaymentsService {
     });
   }
 
+  /** Ids des employés à qui il reste quelque chose à transférer (journées non payées ou versement non transféré). */
+  getPendingEmployees() {
+    return this.http.get<string[]>('/api/employee-payments/pending-employees');
+  }
+
   /** Semaines validées d'un employé (pointages validés uniquement), plus récentes d'abord. */
   getValidatedWeeks(employeeId: string, from: string, to: string) {
     return this.http.get<EmployeePaymentWeek[]>('/api/employee-payments/validated-weeks', {
